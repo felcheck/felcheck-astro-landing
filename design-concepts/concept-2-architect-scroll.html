@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 2: Neon Architect — Scroll Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0c0c0f;
+    --surface: #13131a;
+    --grid-line: rgba(255,255,255,0.035);
+    --grid-strong: rgba(255,255,255,0.06);
+    --text: #e8e8ec;
+    --text-muted: #6b6b78;
+    --orange: #ff6b2b;
+    --orange-glow: rgba(255, 107, 43, 0.3);
+    --orange-dim: rgba(255, 107, 43, 0.06);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Blueprint grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+    background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body > * { position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 1.2rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(12, 12, 15, 0.8);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--grid-strong);
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .logo .blink { animation: blink 1.2s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  nav a {
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-left: 2rem;
+    transition: color 0.3s;
+  }
+  nav a:hover { color: var(--orange); }
+
+  /* ═══════════════════════════════════════
+     SECTION 1: Terminal Boot Sequence Hero
+     ═══════════════════════════════════════ */
+  .hero-boot {
+    height: 350vh;
+    position: relative;
+  }
+  .hero-boot-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  /* Scanning line */
+  .scan-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    opacity: 0.3;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    text-align: center;
+    padding: 0 2rem;
+  }
+  .hero-coords {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+    margin-bottom: 2rem;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  .hero-coords .dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    box-shadow: 0 0 8px var(--orange-glow);
+  }
+
+  .hero-name {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(3rem, 10vw, 9rem);
+    line-height: 0.95;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    will-change: transform, filter;
+  }
+  .hero-name .line-2 {
+    display: block;
+    color: var(--orange);
+    margin-left: clamp(0.5rem, 3vw, 3rem);
+  }
+
+  /* Glitch effect on name */
+  .hero-name .glitch-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    opacity: 0;
+    color: cyan;
+    clip-path: inset(10% 0 80% 0);
+    will-change: opacity, transform;
+  }
+
+  .hero-bio {
+    margin-top: 2.5rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.8;
+    opacity: 0;
+    will-change: opacity, transform;
+  }
+  .hero-bio a {
+    color: var(--orange);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--orange);
+  }
+
+  /* ═══════════════════════════════════════
+     SECTION 2: Sticky Role Rotation
+     ═══════════════════════════════════════ */
+  .roles-section {
+    height: 400vh;
+    position: relative;
+  }
+  .roles-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .role-slide {
+    position: absolute;
+    text-align: center;
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    will-change: opacity, transform;
+    width: 100%;
+    padding: 0 2rem;
+  }
+  .role-slide.active {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .role-slide .role-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--orange);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+  }
+  .role-slide .role-label::before, .role-slide .role-label::after {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--orange);
+  }
+  .role-slide .role-title {
+    font-family: 'Space Mono', monospace;
+    font-size: clamp(2rem, 6vw, 5rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .role-slide .role-desc {
+    margin-top: 1.5rem;
+    font-size: 1rem;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  /* Role counter */
+  .role-counter {
+    position: absolute;
+    bottom: 3rem;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.75rem;
+  }
+  .role-counter .pip {
+    width: 20px;
+    height: 2px;
+    background: var(--grid-strong);
+    transition: background 0.4s, width 0.4s;
+  }
+  .role-counter .pip.active {
+    background: var(--orange);
+    width: 40px;
+    box-shadow: 0 0 10px var(--orange-glow);
+  }
+
+  /* Neon border around viewport during roles */
+  .roles-sticky::after {
+    content: '';
+    position: absolute;
+    inset: 2rem;
+    border: 1px solid transparent;
+    transition: border-color 0.6s, box-shadow 0.6s;
+    pointer-events: none;
+  }
+  .roles-sticky.glowing::after {
+    border-color: var(--orange);
+    box-shadow: 0 0 30px var(--orange-dim), inset 0 0 30px var(--orange-dim);
+  }
+
+  /* ═══════════════════════════════════════
+     SECTION 3: Horizontal Blog Scroll
+     ═══════════════════════════════════════ */
+  .blog-section {
+    height: 400vh;
+    position: relative;
+  }
+  .blog-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .blog-header {
+    padding: 0 3rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .blog-header h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .blog-header h2::before {
+    content: '';
+    width: 25px;
+    height: 2px;
+    background: var(--orange);
+  }
+  .blog-header .blog-count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+  }
+
+  .blog-track {
+    display: flex;
+    gap: 1.5rem;
+    padding: 0 3rem;
+    will-change: transform;
+  }
+
+  .blog-card {
+    flex: 0 0 420px;
+    background: var(--surface);
+    border: 1px solid var(--grid-strong);
+    padding: 1.5rem;
+    position: relative;
+    transition: all 0.4s;
+    cursor: pointer;
+  }
+  .blog-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--orange);
+    opacity: 0;
+    transition: opacity 0.4s;
+    box-shadow: 0 0 20px var(--orange-glow), inset 0 0 20px var(--orange-dim);
+    pointer-events: none;
+  }
+  .blog-card:hover::before { opacity: 1; }
+  .blog-card:hover { transform: translateY(-4px); }
+
+  .blog-card .card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+  }
+  .blog-card .card-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--orange);
+    opacity: 0.3;
+    line-height: 1;
+  }
+  .blog-card .card-status {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--grid-strong);
+  }
+  .blog-card .card-image {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, rgba(255,107,43,0.04), transparent);
+    border: 1px solid var(--grid-strong);
+    margin-bottom: 1.25rem;
+    position: relative;
+  }
+  .blog-card .card-image::after {
+    content: '+';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    opacity: 0.2;
+  }
+  .blog-card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+    transition: color 0.3s;
+  }
+  .blog-card:hover h3 { color: var(--orange); }
+  .blog-card .card-tags {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .blog-card .card-tags span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.5rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--grid-strong);
+    color: var(--text-muted);
+    transition: all 0.3s;
+  }
+  .blog-card:hover .card-tags span {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+  .blog-card .card-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    padding-top: 1rem;
+    margin-top: 1rem;
+    border-top: 1px solid var(--grid-strong);
+  }
+
+  /* Scroll progress indicator */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 3rem;
+    right: 3rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .scroll-indicator .track {
+    flex: 1;
+    height: 1px;
+    background: var(--grid-strong);
+  }
+  .scroll-indicator .track-fill {
+    height: 100%;
+    background: var(--orange);
+    width: 0%;
+    box-shadow: 0 0 6px var(--orange-glow);
+  }
+  .scroll-indicator .pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--text-muted);
+    min-width: 3ch;
+    text-align: right;
+  }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--grid-strong);
+    padding: 1.5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .concept-label {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: var(--orange);
+    color: var(--bg);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.35rem 0.7rem;
+    z-index: 200;
+  }
+
+  @media (max-width: 768px) {
+    .blog-track { padding: 0 1.5rem; }
+    .blog-card { flex: 0 0 85vw; }
+    .blog-header { padding: 0 1.5rem; }
+    .scroll-indicator { left: 1.5rem; right: 1.5rem; }
+    footer { padding: 1.5rem; }
+    .roles-sticky::after { inset: 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="concept-label">Concept 2 — Neon Architect + Scroll</div>
+
+<header>
+  <div class="logo">FE://<span class="blink">_</span></div>
+  <nav>
+    <a href="#">Blog</a>
+    <a href="#">Projects</a>
+    <a href="#">EN/ES</a>
+  </nav>
+</header>
+
+<!-- SECTION 1: Terminal boot hero -->
+<section class="hero-boot">
+  <div class="hero-boot-sticky">
+    <div class="scan-line"></div>
+    <div class="hero-content">
+      <div class="hero-coords">
+        <span class="dot"></span> SYSTEM ONLINE &nbsp;&mdash;&nbsp; LAT 8.9824&deg; N &nbsp;&mdash;&nbsp; LON 79.5199&deg; W
+      </div>
+      <div class="hero-name" style="position:relative;">
+        Felipe
+        <span class="line-2">Echandi</span>
+      </div>
+      <p class="hero-bio">
+        I like imagining and building the future. My startup
+        <a href="#">Cuanto</a> and writing are my current ways of doing so.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: Role rotation -->
+<section class="roles-section">
+  <div class="roles-sticky">
+    <div class="role-slide" data-index="0">
+      <div class="role-label">MODULE 01</div>
+      <div class="role-title">Writer</div>
+      <div class="role-desc">Ideas shaped into essays on technology, urbanism, philosophy, and the future of Latin America.</div>
+    </div>
+    <div class="role-slide" data-index="1">
+      <div class="role-label">MODULE 02</div>
+      <div class="role-title">Builder</div>
+      <div class="role-desc">Founding Cuanto — reimagining financial infrastructure for emerging markets.</div>
+    </div>
+    <div class="role-slide" data-index="2">
+      <div class="role-label">MODULE 03</div>
+      <div class="role-title">Thinker</div>
+      <div class="role-desc">Exploring the intersections of ancient philosophy and modern systems design.</div>
+    </div>
+    <div class="role-counter">
+      <div class="pip" data-i="0"></div>
+      <div class="pip" data-i="1"></div>
+      <div class="pip" data-i="2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: Horizontal blog scroll -->
+<section class="blog-section">
+  <div class="blog-sticky">
+    <div class="blog-header">
+      <h2>Latest Entries</h2>
+      <span class="blog-count">[05 RESULTS]</span>
+    </div>
+    <div class="blog-track">
+      <div class="blog-card">
+        <div class="card-top"><span class="card-num">01</span><span class="card-status">Published</span></div>
+        <div class="card-image"></div>
+        <h3>Building the Future of Payments in Latin America</h3>
+        <div class="card-tags"><span>fintech</span><span>startups</span></div>
+        <div class="card-meta"><span>2026.03.15</span><span>8 min read</span></div>
+      </div>
+      <div class="blog-card">
+        <div class="card-top"><span class="card-num">02</span><span class="card-status">Published</span></div>
+        <div class="card-image"></div>
+        <h3>Urbemena: Rethinking City Design for the Tropics</h3>
+        <div class="card-tags"><span>urbanism</span><span>panama</span></div>
+        <div class="card-meta"><span>2026.02.20</span><span>12 min read</span></div>
+      </div>
+      <div class="blog-card">
+        <div class="card-top"><span class="card-num">03</span><span class="card-status">Published</span></div>
+        <div class="card-image"></div>
+        <h3>The Spell of Plato and the Illusion of Status Quo</h3>
+        <div class="card-tags"><span>philosophy</span><span>writing</span></div>
+        <div class="card-meta"><span>2026.01.10</span><span>6 min read</span></div>
+      </div>
+      <div class="blog-card">
+        <div class="card-top"><span class="card-num">04</span><span class="card-status">Published</span></div>
+        <div class="card-image"></div>
+        <h3>Travel Photography: Capturing Stories in Motion</h3>
+        <div class="card-tags"><span>photography</span><span>travel</span></div>
+        <div class="card-meta"><span>2025.12.05</span><span>5 min read</span></div>
+      </div>
+      <div class="blog-card">
+        <div class="card-top"><span class="card-num">05</span><span class="card-status">Published</span></div>
+        <div class="card-image"></div>
+        <h3>The Authoritarian Cat: A Political Parable</h3>
+        <div class="card-tags"><span>philosophy</span><span>satire</span></div>
+        <div class="card-meta"><span>2025.11.18</span><span>4 min read</span></div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <div class="track"><div class="track-fill"></div></div>
+      <div class="pct">0%</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>&copy; 2026 FELIPE ECHANDI</span>
+  <span>SYS.VERSION: 3.0</span>
+</footer>
+
+<script>
+  function getProgress(section) {
+    const rect = section.getBoundingClientRect();
+    const total = section.offsetHeight - window.innerHeight;
+    return Math.max(0, Math.min(1, -rect.top / total));
+  }
+  function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
+
+  const heroSection = document.querySelector('.hero-boot');
+  const heroName = document.querySelector('.hero-name');
+  const heroCoords = document.querySelector('.hero-coords');
+  const heroBio = document.querySelector('.hero-bio');
+  const scanLine = document.querySelector('.scan-line');
+
+  const rolesSection = document.querySelector('.roles-section');
+  const roleSlides = document.querySelectorAll('.role-slide');
+  const rolePips = document.querySelectorAll('.role-counter .pip');
+  const rolesSticky = document.querySelector('.roles-sticky');
+
+  const blogSection = document.querySelector('.blog-section');
+  const blogTrack = document.querySelector('.blog-track');
+  const trackFill = document.querySelector('.track-fill');
+  const pctLabel = document.querySelector('.pct');
+
+  function onScroll() {
+    // ── Hero: zoom + reveal ──
+    const hp = getProgress(heroSection);
+    // Name zooms from large and blurry to normal
+    const scale = lerp(2.5, 1, Math.min(hp * 2.5, 1));
+    const blur = lerp(8, 0, Math.min(hp * 3, 1));
+    heroName.style.transform = `scale(${scale})`;
+    heroName.style.filter = `blur(${blur}px)`;
+    // Coords and bio fade in after name settles
+    const coordsOpacity = hp > 0.3 ? lerp(0, 1, (hp - 0.3) / 0.2) : 0;
+    heroCoords.style.opacity = coordsOpacity;
+    heroCoords.style.transform = `translateY(${lerp(15, 0, (hp - 0.3) / 0.2)}px)`;
+    const bioOpacity = hp > 0.45 ? lerp(0, 1, (hp - 0.45) / 0.2) : 0;
+    heroBio.style.opacity = bioOpacity;
+    heroBio.style.transform = `translateY(${lerp(20, 0, (hp - 0.45) / 0.2)}px)`;
+    // Scan line moves
+    scanLine.style.transform = `translateY(${hp * window.innerHeight}px)`;
+
+    // Name fades at end of hero
+    if (hp > 0.8) {
+      const fadeOut = lerp(1, 0, (hp - 0.8) / 0.2);
+      heroName.style.opacity = fadeOut;
+      heroCoords.style.opacity = fadeOut * coordsOpacity;
+      heroBio.style.opacity = fadeOut * bioOpacity;
+    } else {
+      heroName.style.opacity = 1;
+    }
+
+    // ── Roles: sticky rotation ──
+    const rp = getProgress(rolesSection);
+    const numSlides = roleSlides.length;
+    const activeIndex = Math.min(Math.floor(rp * numSlides), numSlides - 1);
+    roleSlides.forEach((s, i) => s.classList.toggle('active', i === activeIndex));
+    rolePips.forEach((p, i) => p.classList.toggle('active', i === activeIndex));
+    rolesSticky.classList.toggle('glowing', rp > 0.02 && rp < 0.98);
+
+    // ── Blog: horizontal scroll ──
+    const blp = getProgress(blogSection);
+    const maxScroll = blogTrack.scrollWidth - window.innerWidth + 60;
+    blogTrack.style.transform = `translateX(${-blp * maxScroll}px)`;
+    trackFill.style.width = `${blp * 100}%`;
+    pctLabel.textContent = `${Math.round(blp * 100)}%`;
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+</body>
+</html>

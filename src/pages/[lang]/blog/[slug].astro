@@ -1,0 +1,29 @@
+---
+import BlogPost from '@/layouts/BlogPost.astro';
+import { render } from 'astro:content';
+import { getPostsByLang, getRelatedPosts, getPostSlug } from '@/lib/posts';
+import { locales } from '@/i18n';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const posts = await getPostsByLang(lang);
+    for (const post of posts) {
+      paths.push({
+        params: { lang, slug: getPostSlug(post) },
+        props: { post },
+      });
+    }
+  }
+  return paths;
+}
+
+const { post } = Astro.props;
+const { lang } = Astro.params;
+const { Content, headings } = await render(post);
+const relatedPosts = await getRelatedPosts(post, lang);
+---
+
+<BlogPost post={post} headings={headings} relatedPosts={relatedPosts}>
+  <Content />
+</BlogPost>

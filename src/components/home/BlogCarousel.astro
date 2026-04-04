@@ -1,0 +1,51 @@
+---
+import { getPostsByLang, getPostSlug } from '@/lib/posts';
+import { formatDate } from '@/lib/utils';
+import { getDictionary } from '@/i18n';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const dict = getDictionary(lang);
+const posts = await getPostsByLang(lang);
+---
+
+<section class="blog-section">
+  <div class="blog-sticky">
+    <div class="blog-label">{dict.home.blogLabel}</div>
+    <div class="blog-cards-wrap">
+      <div class="blog-track" id="blogTrack">
+        <div class="blog-label-inline">// {dict.home.blogLabel}</div>
+        {posts.map((post) => {
+          const { title, date, summary, tags, image } = post.data;
+          const slug = getPostSlug(post);
+          const hasImage = image && !image.includes('placeholder');
+          return (
+            <a href={`/${lang}/blog/${slug}`} class="blog-card">
+              <div class="card-image">
+                {hasImage && <img src={image} alt={title} loading="lazy" />}
+              </div>
+              <div class="card-body">
+                <div class="card-date">{formatDate(date, lang)}</div>
+                <h3>{title}</h3>
+                {summary && <p class="card-excerpt">{summary}</p>}
+                {tags.length > 0 && (
+                  <div class="card-tags">
+                    {tags.map((tag: string) => <span>{tag}</span>)}
+                  </div>
+                )}
+              </div>
+            </a>
+          );
+        })}
+      </div>
+      <div class="blog-nav">
+        {posts.map((_: any, i: number) => (
+          <div class="nav-dot" data-i={i}></div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

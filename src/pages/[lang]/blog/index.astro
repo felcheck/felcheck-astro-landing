@@ -1,0 +1,133 @@
+---
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import { getPostsByLang, getAllTags, getPostSlug } from '@/lib/posts';
+import { formatDate } from '@/lib/utils';
+import { getDictionary, locales } from '@/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const dict = getDictionary(lang);
+const posts = await getPostsByLang(lang);
+const allTags = await getAllTags(lang);
+
+// Group posts by year
+const postsByYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = new Date(post.data.date).getFullYear();
+  if (!postsByYear.has(year)) postsByYear.set(year, []);
+  postsByYear.get(year)!.push(post);
+}
+const years = [...postsByYear.keys()].sort((a, b) => b - a);
+
+const allDatesLabel = lang === 'es' ? 'Todas las fechas' : 'All Dates';
+---
+
+<BlogLayout title={dict.navigation.blog} lang={lang}>
+  <div class="blog-index">
+  <div class="blog-index-header">
+    <h1>{dict.navigation.blog}</h1>
+    <p class="blog-index-subtitle">
+      {lang === 'es'
+        ? 'Mis reflexiones e ideas. Todas son temporales y puede que cambie de opinión.'
+        : 'My thoughts and ideas. All are temporary, and I may change my mind.'}
+    </p>
+  </div>
+
+  <!-- Tag filters -->
+  <div class="blog-filters">
+    <div class="blog-filter-tags">
+      <a href={`/${lang}/blog`} class="filter-badge active">
+        {lang === 'es' ? 'Todas' : 'All'}
+      </a>
+      {allTags.map((tag) => (
+        <a href={`/${lang}/blog/tag/${tag}`} class="filter-badge">
+          {tag}
+        </a>
+      ))}
+    </div>
+
+    <!-- Date filters -->
+    <div class="blog-filter-dates">
+      <button class="filter-badge filter-year active" data-year="all">
+        {allDatesLabel}
+      </button>
+      {years.map((year) => (
+        <button class="filter-badge filter-year" data-year={year}>
+          {year}
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <!-- Archive link -->
+  <div class="blog-archive-link">
+    <a href={`/${lang}/blog/archive`} class="archive-btn">
+      {lang === 'es' ? 'Ver archivo completo' : 'View Complete Archive'}
+    </a>
+  </div>
+
+  <!-- Posts Grid -->
+  <div class="blog-grid">
+    {posts.map((post) => {
+      const { title, date, summary, tags, image } = post.data;
+      const slug = getPostSlug(post);
+      const hasImage = image && !image.includes('placeholder');
+      const readingTime = Math.ceil((post.body || '').split(/\s+/).length / 200);
+      return (
+        <div class="blog-post-card" data-year={new Date(date).getFullYear()}>
+          <a href={`/${lang}/blog/${slug}`} class="card-link">
+            <div class="card-image">
+              {hasImage && <img src={image} alt={title} loading="lazy" />}
+            </div>
+            <div class="card-body">
+              <div class="card-date">{formatDate(date, lang)} &middot; {readingTime} min</div>
+              <h3>{title}</h3>
+              {summary && <p class="card-excerpt">{summary}</p>}
+            </div>
+          </a>
+          {tags.length > 0 && (
+            <div class="card-tags">
+              {tags.map((tag: string) => (
+                <a href={`/${lang}/blog/tag/${tag}`} class="card-tag-link">{tag}</a>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    })}
+  </div>
+
+  {posts.length === 0 && (
+    <p style="color: var(--text-muted); text-align: center; padding: 3rem 0;">
+      {lang === 'es' ? 'No hay publicaciones aún.' : 'No posts yet.'}
+    </p>
+  )}
+  </div>
+</BlogLayout>
+
+<script is:inline>
+  (function() {
+    var yearButtons = document.querySelectorAll('.filter-year');
+    var cards = document.querySelectorAll('.blog-post-card');
+
+    yearButtons.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        yearButtons.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+
+        var selectedYear = btn.getAttribute('data-year');
+
+        cards.forEach(function(card) {
+          if (selectedYear === 'all' || card.getAttribute('data-year') === selectedYear) {
+            card.style.display = '';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+  })();
+</script>

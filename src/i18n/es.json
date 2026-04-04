@@ -1,0 +1,30 @@
+{
+  "common": {
+    "siteName": "Felipe Echandi",
+    "lightMode": "Modo claro",
+    "darkMode": "Modo oscuro",
+    "switchLanguage": "Cambiar a inglés"
+  },
+  "navigation": {
+    "blog": "Blog",
+    "podcast": "Podcast",
+    "other": "Otros"
+  },
+  "home": {
+    "intro": "Hola, soy",
+    "heroIntro": "Hola, soy <strong>Felipe Echandi</strong>",
+    "name": "Felipe Echandi",
+    "bio": "Me gusta imaginar futuros posibles y construirlos. Hoy lo hago con mi startup (Cuanto) y escribiendo.",
+    "newsletterTitle": "Suscríbete al boletín",
+    "newsletterSubtitle": "Recibe las últimas publicaciones directamente en tu bandeja de entrada.",
+    "profileAlt": "Felipe Echandi",
+    "handle": "<em>felcheck</em> es mi nombre en internet",
+    "latestPosts": "Últimas publicaciones",
+    "readMore": "Leer más",
+    "topics": ["Tecnología", "Urbanismo", "Fintech", "Filosofía", "Fotografía"],
+    "blogLabel": "Últimas\nPublicaciones"
+  },
+  "sections": {
+    "readMore": "Leer más"
+  }
+}

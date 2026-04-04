@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 2: Neon Architect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0c0c0f;
+    --surface: #13131a;
+    --grid-line: rgba(255,255,255,0.04);
+    --grid-line-strong: rgba(255,255,255,0.07);
+    --text: #e8e8ec;
+    --text-muted: #6b6b78;
+    --orange: #ff6b2b;
+    --orange-glow: rgba(255, 107, 43, 0.25);
+    --orange-dim: rgba(255, 107, 43, 0.08);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-weight: 400;
+    line-height: 1.6;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ── Blueprint Grid Overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(var(--grid-line-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line-strong) 1px, transparent 1px);
+    background-size:
+      20px 20px,
+      20px 20px,
+      100px 100px,
+      100px 100px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body > * { position: relative; z-index: 1; }
+
+  /* ── Header ── */
+  header {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--grid-line-strong);
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--orange);
+  }
+  .logo .blink {
+    animation: blink 1.2s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  nav a {
+    font-family: 'Space Mono', monospace;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-left: 2rem;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s;
+  }
+  nav a:hover {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 8rem 2rem 6rem;
+    position: relative;
+  }
+  .hero-coords {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 2rem;
+  }
+  .hero-coords span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .hero-coords .dot {
+    width: 6px;
+    height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 var(--orange-glow); }
+    50% { box-shadow: 0 0 0 8px transparent; }
+  }
+
+  .hero h1 {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 8vw, 7rem);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .hero h1 .line-2 {
+    color: var(--orange);
+    display: block;
+    margin-left: clamp(1rem, 5vw, 4rem);
+  }
+  .hero .bio {
+    margin-top: 3rem;
+    max-width: 520px;
+    font-size: 1rem;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-left: clamp(1rem, 5vw, 4rem);
+  }
+  .hero .bio a {
+    color: var(--orange);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--orange);
+  }
+
+  /* ASCII decoration */
+  .ascii-art {
+    position: absolute;
+    right: 2rem;
+    top: 6rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    line-height: 1.2;
+    color: var(--orange);
+    opacity: 0.12;
+    white-space: pre;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ── Spec bar ── */
+  .spec-bar {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    gap: 3rem;
+    border-top: 1px solid var(--grid-line-strong);
+    border-bottom: 1px solid var(--grid-line-strong);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    flex-wrap: wrap;
+  }
+  .spec-bar .val {
+    color: var(--orange);
+    margin-left: 0.5rem;
+  }
+
+  /* ── Posts Section ── */
+  .posts-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem 2rem 6rem;
+  }
+  .posts-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+  }
+  .posts-header h2 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .posts-header h2::before {
+    content: '';
+    width: 30px;
+    height: 2px;
+    background: var(--orange);
+  }
+  .posts-header .count {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+  }
+
+  .posts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--grid-line-strong);
+    padding: 1.5rem;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    overflow: hidden;
+  }
+  .post-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: 1px solid var(--orange);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    box-shadow: 0 0 20px var(--orange-glow), inset 0 0 20px var(--orange-dim);
+  }
+  .post-card:hover::before {
+    opacity: 1;
+  }
+  .post-card:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 107, 43, 0.03);
+  }
+  .post-card .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+  }
+  .post-card .card-number {
+    font-family: 'Space Mono', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--orange);
+    opacity: 0.3;
+    line-height: 1;
+  }
+  .post-card .card-status {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--grid-line-strong);
+  }
+  .post-card .post-image {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, rgba(255,107,43,0.05), transparent);
+    border: 1px solid var(--grid-line-strong);
+    margin-bottom: 1.5rem;
+    position: relative;
+  }
+  .post-card .post-image::after {
+    content: '+';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Space Mono', monospace;
+    font-size: 1.5rem;
+    color: var(--text-muted);
+    opacity: 0.3;
+  }
+  .post-card h3 {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+    transition: color 0.3s;
+  }
+  .post-card:hover h3 { color: var(--orange); }
+
+  .post-card .post-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 1rem;
+    margin-top: 1rem;
+    border-top: 1px solid var(--grid-line-strong);
+  }
+  .post-card .post-tags {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+  .post-card .post-tags span {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--grid-line-strong);
+    color: var(--text-muted);
+    transition: all 0.3s;
+  }
+  .post-card:hover .post-tags span {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--grid-line-strong);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ── Animations ── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: reveal 0.6s ease forwards;
+  }
+  .reveal-d1 { animation-delay: 0.1s; }
+  .reveal-d2 { animation-delay: 0.2s; }
+  .reveal-d3 { animation-delay: 0.3s; }
+  .reveal-d4 { animation-delay: 0.4s; }
+  .reveal-d5 { animation-delay: 0.5s; }
+  .reveal-d6 { animation-delay: 0.6s; }
+
+  @keyframes reveal {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .hero { padding: 4rem 1.5rem 3rem; }
+    .hero h1 .line-2 { margin-left: 0; }
+    .hero .bio { margin-left: 0; }
+    .ascii-art { display: none; }
+    .posts-grid { grid-template-columns: 1fr; }
+    .spec-bar { gap: 1rem; }
+    .hero-coords { flex-direction: column; gap: 0.5rem; }
+  }
+
+  /* ── Label ── */
+  .concept-label {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: var(--orange);
+    color: #0c0c0f;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.8rem;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+<div class="concept-label">Concept 2 — Neon Architect</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">FE://<span class="blink">_</span></div>
+  <nav>
+    <a href="#">Blog</a>
+    <a href="#">Projects</a>
+    <a href="#">EN/ES</a>
+  </nav>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="ascii-art">
+    ┌─────────────────────────┐
+    │  ╔═══╗  ╔═══╗  ╔═══╗  │
+    │  ║ F ║  ║ E ║  ║ . ║  │
+    │  ╚═══╝  ╚═══╝  ╚═══╝  │
+    ├─────────────────────────┤
+    │  SYSTEM: ACTIVE         │
+    │  STATUS: BUILDING       │
+    │  LOCATION: 8.9824° N    │
+    │           79.5199° W    │
+    │  UPTIME: ∞              │
+    └─────────────────────────┘
+  </div>
+
+  <div class="hero-coords reveal">
+    <span><span class="dot"></span> SYSTEM ONLINE</span>
+    <span>LAT 8.9824° N</span>
+    <span>LON 79.5199° W</span>
+  </div>
+
+  <h1 class="reveal reveal-d1">
+    Felipe
+    <span class="line-2">Echandi</span>
+  </h1>
+
+  <p class="bio reveal reveal-d2">
+    I like imagining and building the future. My startup
+    <a href="#">Cuanto</a> and writing are my current ways of doing so.
+  </p>
+</section>
+
+<!-- Spec Bar -->
+<div class="spec-bar reveal reveal-d3">
+  <span>Role:<span class="val">Builder</span></span>
+  <span>Focus:<span class="val">Fintech</span></span>
+  <span>Base:<span class="val">Panama</span></span>
+  <span>Stack:<span class="val">Ideas + Code</span></span>
+  <span>Status:<span class="val">Active</span></span>
+</div>
+
+<!-- Posts -->
+<section class="posts-section">
+  <div class="posts-header reveal reveal-d4">
+    <h2>Latest Entries</h2>
+    <span class="count">[03 RESULTS]</span>
+  </div>
+
+  <div class="posts-grid">
+    <div class="post-card reveal reveal-d4">
+      <div class="card-header">
+        <span class="card-number">01</span>
+        <span class="card-status">Published</span>
+      </div>
+      <div class="post-image"></div>
+      <h3>Building the Future of Payments in Latin America</h3>
+      <div class="post-tags">
+        <span>fintech</span>
+        <span>startups</span>
+      </div>
+      <div class="post-meta">
+        <span>2026.03.15</span>
+        <span>8 min read</span>
+      </div>
+    </div>
+
+    <div class="post-card reveal reveal-d5">
+      <div class="card-header">
+        <span class="card-number">02</span>
+        <span class="card-status">Published</span>
+      </div>
+      <div class="post-image"></div>
+      <h3>Urbemena: Rethinking City Design for the Tropics</h3>
+      <div class="post-tags">
+        <span>urbanism</span>
+        <span>panama</span>
+      </div>
+      <div class="post-meta">
+        <span>2026.02.20</span>
+        <span>12 min read</span>
+      </div>
+    </div>
+
+    <div class="post-card reveal reveal-d6">
+      <div class="card-header">
+        <span class="card-number">03</span>
+        <span class="card-status">Published</span>
+      </div>
+      <div class="post-image"></div>
+      <h3>The Spell of Plato and the Illusion of Status Quo</h3>
+      <div class="post-tags">
+        <span>philosophy</span>
+        <span>writing</span>
+      </div>
+      <div class="post-meta">
+        <span>2026.01.10</span>
+        <span>6 min read</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <span>&copy; 2026 FELIPE ECHANDI</span>
+  <span>SYS.VERSION: 2.0</span>
+</footer>
+
+</body>
+</html>

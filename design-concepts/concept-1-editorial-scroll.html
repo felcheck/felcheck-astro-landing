@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 1: Editorial Noir — Scroll Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Libre+Franklin:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0a;
+    --cream: #f0ebe3;
+    --cream-muted: #a09a90;
+    --orange: #e8652e;
+    --rule: #2a2520;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'Libre Franklin', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 1.5rem 2.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    mix-blend-mode: difference;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--cream);
+  }
+  nav a {
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-left: 2.5rem;
+    opacity: 0.7;
+    transition: opacity 0.3s;
+  }
+  nav a:hover { opacity: 1; }
+
+  /* ═══════════════════════════════════════
+     SECTION 1: Zoom-Through Name
+     ═══════════════════════════════════════ */
+  .hero-zoom {
+    height: 300vh;
+    position: relative;
+  }
+  .hero-zoom-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hero-zoom-name {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(5rem, 18vw, 16rem);
+    line-height: 0.9;
+    text-align: center;
+    white-space: nowrap;
+    will-change: transform, opacity, filter;
+    transition: none;
+  }
+  .hero-zoom-name .initial {
+    color: var(--orange);
+  }
+  .hero-zoom-name .last {
+    display: block;
+    margin-top: -0.1em;
+  }
+  /* Intro label fades in as name shrinks */
+  .hero-zoom-label {
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+    opacity: 0;
+    will-change: opacity;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .hero-zoom-label::before, .hero-zoom-label::after {
+    content: '';
+    width: 30px;
+    height: 1px;
+    background: var(--orange);
+  }
+
+  /* ═══════════════════════════════════════
+     SECTION 2: Word-by-word bio reveal
+     ═══════════════════════════════════════ */
+  .bio-section {
+    height: 250vh;
+    position: relative;
+  }
+  .bio-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+  }
+  .bio-text {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.5;
+    max-width: 800px;
+    text-align: center;
+  }
+  .bio-text .word {
+    display: inline-block;
+    opacity: 0.12;
+    transition: opacity 0.4s ease, color 0.4s ease;
+    margin: 0 0.15em;
+  }
+  .bio-text .word.active {
+    opacity: 1;
+  }
+  .bio-text .word.highlight {
+    color: var(--orange);
+  }
+  .bio-text .word.highlight.active {
+    text-shadow: 0 0 30px rgba(232, 101, 46, 0.3);
+  }
+
+  /* Decorative rules that appear during bio */
+  .bio-rules {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 900px;
+    height: 400px;
+    pointer-events: none;
+  }
+  .bio-rules .rule {
+    position: absolute;
+    background: var(--rule);
+    transition: transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .bio-rules .rule-top {
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+  .bio-rules .rule-bottom {
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    transform: scaleX(0);
+    transform-origin: right;
+  }
+  .bio-rules.visible .rule-top,
+  .bio-rules.visible .rule-bottom {
+    transform: scaleX(1);
+  }
+
+  /* ═══════════════════════════════════════
+     SECTION 3: Horizontal blog scroll
+     ═══════════════════════════════════════ */
+  .blog-section {
+    height: 400vh;
+    position: relative;
+  }
+  .blog-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .blog-header {
+    padding: 0 4rem;
+    margin-bottom: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .blog-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  .blog-header .counter {
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+  }
+  .blog-track {
+    display: flex;
+    gap: 2rem;
+    padding: 0 4rem;
+    will-change: transform;
+  }
+  .blog-card {
+    flex: 0 0 min(550px, 80vw);
+    background: transparent;
+    border: 1px solid var(--rule);
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.4s;
+    display: flex;
+    flex-direction: column;
+  }
+  .blog-card:hover {
+    border-color: var(--orange);
+  }
+  .blog-card .card-image {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #1a1714, #0f0d0a);
+    position: relative;
+    overflow: hidden;
+  }
+  .blog-card .card-image .number {
+    position: absolute;
+    bottom: 1rem;
+    right: 1.5rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: var(--orange);
+    opacity: 0.15;
+    line-height: 1;
+  }
+  .blog-card .card-body {
+    padding: 1.5rem 2rem 2rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .blog-card .card-date {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--cream-muted);
+    margin-bottom: 0.75rem;
+  }
+  .blog-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+    transition: color 0.3s;
+  }
+  .blog-card:hover h3 { color: var(--orange); }
+  .blog-card .card-excerpt {
+    font-size: 0.9rem;
+    color: var(--cream-muted);
+    line-height: 1.6;
+    flex: 1;
+  }
+  .blog-card .card-tags {
+    margin-top: 1.5rem;
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .blog-card .card-tags span {
+    font-size: 0.6rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid var(--rule);
+    color: var(--cream-muted);
+    transition: all 0.3s;
+  }
+  .blog-card:hover .card-tags span {
+    border-color: var(--orange);
+    color: var(--orange);
+  }
+
+  /* Progress bar at bottom of blog section */
+  .blog-progress {
+    position: absolute;
+    bottom: 3rem;
+    left: 4rem;
+    right: 4rem;
+    height: 1px;
+    background: var(--rule);
+  }
+  .blog-progress-bar {
+    height: 100%;
+    background: var(--orange);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* ═══════════════════════════════════════
+     Footer
+     ═══════════════════════════════════════ */
+  footer {
+    border-top: 1px solid var(--rule);
+    padding: 3rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: var(--cream-muted);
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Label ── */
+  .concept-label {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: var(--orange);
+    color: var(--bg);
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    z-index: 200;
+    font-family: 'Libre Franklin', sans-serif;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .blog-header { padding: 0 1.5rem; }
+    .blog-track { padding: 0 1.5rem; gap: 1rem; }
+    .blog-card { flex: 0 0 85vw; }
+    .blog-progress { left: 1.5rem; right: 1.5rem; }
+    footer { padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="concept-label">Concept 1 — Editorial Noir + Scroll</div>
+
+<header>
+  <div class="logo">Felipe Echandi</div>
+  <nav>
+    <a href="#">Blog</a>
+    <a href="#">About</a>
+    <a href="#">EN / ES</a>
+  </nav>
+</header>
+
+<!-- SECTION 1: Zoom-through name -->
+<section class="hero-zoom">
+  <div class="hero-zoom-sticky">
+    <div class="hero-zoom-label">Writer & Builder</div>
+    <div class="hero-zoom-name">
+      <span class="initial">F</span>elipe
+      <span class="last">Echandi</span>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: Word-by-word bio -->
+<section class="bio-section">
+  <div class="bio-sticky">
+    <div class="bio-rules">
+      <div class="rule rule-top"></div>
+      <div class="rule rule-bottom"></div>
+    </div>
+    <p class="bio-text">
+      <!-- Words will be wrapped in spans by JS -->
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 3: Horizontal blog scroll -->
+<section class="blog-section">
+  <div class="blog-sticky">
+    <div class="blog-header">
+      <h2>Latest Writing</h2>
+      <span class="counter">01 — 05</span>
+    </div>
+    <div class="blog-track">
+      <div class="blog-card">
+        <div class="card-image"><div class="number">01</div></div>
+        <div class="card-body">
+          <div class="card-date">March 2026</div>
+          <h3>Building the Future of Payments in Latin America</h3>
+          <p class="card-excerpt">Exploring the intersection of fintech innovation and financial inclusion across emerging markets.</p>
+          <div class="card-tags"><span>Fintech</span><span>Startups</span></div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="card-image"><div class="number">02</div></div>
+        <div class="card-body">
+          <div class="card-date">February 2026</div>
+          <h3>Urbemena: Rethinking City Design for the Tropics</h3>
+          <p class="card-excerpt">What would our cities look like if we designed them for how people actually live?</p>
+          <div class="card-tags"><span>Urbanism</span><span>Panama</span></div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="card-image"><div class="number">03</div></div>
+        <div class="card-body">
+          <div class="card-date">January 2026</div>
+          <h3>The Spell of Plato and the Illusion of Status Quo</h3>
+          <p class="card-excerpt">On how ancient philosophical frameworks still shape our modern assumptions.</p>
+          <div class="card-tags"><span>Philosophy</span><span>Writing</span></div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="card-image"><div class="number">04</div></div>
+        <div class="card-body">
+          <div class="card-date">December 2025</div>
+          <h3>Travel Photography: Capturing Stories in Motion</h3>
+          <p class="card-excerpt">A meditation on seeing places through a lens and the stories that emerge.</p>
+          <div class="card-tags"><span>Photography</span><span>Travel</span></div>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="card-image"><div class="number">05</div></div>
+        <div class="card-body">
+          <div class="card-date">November 2025</div>
+          <h3>The Authoritarian Cat: A Parable</h3>
+          <p class="card-excerpt">Sometimes the most profound political insights come from the most unexpected places.</p>
+          <div class="card-tags"><span>Philosophy</span><span>Satire</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="blog-progress">
+      <div class="blog-progress-bar"></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>&copy; 2026 Felipe Echandi</span>
+  <span>Panam&aacute;</span>
+</footer>
+
+<script>
+  // ── Bio word wrapping ──
+  const bioText = "I like imagining and building the future. My startup Cuanto and writing are my current ways of doing so.";
+  const bioEl = document.querySelector('.bio-text');
+  const highlightWords = ['Cuanto'];
+  bioEl.innerHTML = bioText.split(' ').map(word => {
+    const clean = word.replace(/[.,]/g, '');
+    const cls = highlightWords.includes(clean) ? 'word highlight' : 'word';
+    return `<span class="${cls}">${word}</span>`;
+  }).join(' ');
+
+  // ── Scroll engine ──
+  function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
+
+  function getScrollProgress(section) {
+    const rect = section.getBoundingClientRect();
+    const total = section.offsetHeight - window.innerHeight;
+    const scrolled = -rect.top;
+    return Math.max(0, Math.min(1, scrolled / total));
+  }
+
+  // ── Zoom-through hero ──
+  const heroSection = document.querySelector('.hero-zoom');
+  const heroName = document.querySelector('.hero-zoom-name');
+  const heroLabel = document.querySelector('.hero-zoom-label');
+
+  // ── Bio section ──
+  const bioSection = document.querySelector('.bio-section');
+  const bioWords = document.querySelectorAll('.bio-text .word');
+  const bioRules = document.querySelector('.bio-rules');
+
+  // ── Blog horizontal scroll ──
+  const blogSection = document.querySelector('.blog-section');
+  const blogTrack = document.querySelector('.blog-track');
+  const blogProgress = document.querySelector('.blog-progress-bar');
+  const blogCards = document.querySelectorAll('.blog-card');
+
+  function onScroll() {
+    // Hero zoom
+    const hp = getScrollProgress(heroSection);
+    const scale = lerp(1, 0.35, hp);
+    const blur = lerp(3, 0, Math.min(hp * 3, 1));
+    const nameOpacity = hp > 0.85 ? lerp(1, 0, (hp - 0.85) / 0.15) : 1;
+    heroName.style.transform = `scale(${scale})`;
+    heroName.style.filter = `blur(${blur}px)`;
+    heroName.style.opacity = nameOpacity;
+    heroLabel.style.opacity = hp > 0.3 ? lerp(0, 1, (hp - 0.3) / 0.3) : 0;
+
+    // Bio word reveal
+    const bp = getScrollProgress(bioSection);
+    const activeCount = Math.floor(bp * (bioWords.length + 4));
+    bioWords.forEach((w, i) => {
+      w.classList.toggle('active', i < activeCount);
+    });
+    if (bp > 0.05) {
+      bioRules.classList.add('visible');
+    }
+
+    // Blog horizontal scroll
+    const blp = getScrollProgress(blogSection);
+    const trackWidth = blogTrack.scrollWidth - window.innerWidth + 80;
+    blogTrack.style.transform = `translateX(${-blp * trackWidth}px)`;
+    blogProgress.style.width = `${blp * 100}%`;
+  }
+
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+
+</body>
+</html>

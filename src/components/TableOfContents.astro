@@ -1,0 +1,133 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+  lang?: string;
+}
+
+const { headings, lang = 'en' } = Astro.props;
+const filteredHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const title = lang === 'es' ? 'Tabla de Contenidos' : 'Table of Contents';
+---
+
+{filteredHeadings.length > 0 && (
+  <>
+    {/* Mobile: collapsible */}
+    <nav class="toc-mobile mb-8 rounded-lg border border-border bg-card lg:hidden" data-toc>
+      <button
+        class="flex w-full items-center justify-between p-4 text-sm font-semibold uppercase tracking-wide text-muted-foreground"
+        data-toc-toggle
+      >
+        <span data-toc-title>{title}</span>
+        <svg data-toc-chevron class="h-4 w-4 transition-transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m6 9 6 6 6-6"></path>
+        </svg>
+      </button>
+      <ul class="hidden max-h-[50vh] space-y-1 overflow-auto px-4 pb-4" data-toc-list>
+        {filteredHeadings.map((heading) => (
+          <li class={heading.depth === 3 ? 'ml-3 border-l border-muted pl-3' : ''}>
+            <a
+              href={`#${heading.slug}`}
+              class="toc-link block rounded px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+              data-toc-link={heading.slug}
+            >
+              {heading.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    {/* Desktop: sticky sidebar */}
+    <nav class="toc-desktop hidden lg:block" data-toc>
+      <div class="sticky top-20 max-h-[calc(100vh-6rem)] overflow-auto">
+        <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+          {title}
+        </h2>
+        <ul class="space-y-1 text-sm">
+          {filteredHeadings.map((heading) => (
+            <li class={heading.depth === 3 ? 'ml-3 border-l border-muted pl-3' : ''}>
+              <a
+                href={`#${heading.slug}`}
+                class="toc-link block rounded px-2 py-1.5 text-muted-foreground transition-colors hover:text-foreground"
+                data-toc-link={heading.slug}
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  </>
+)}
+
+<style>
+  .toc-link[data-active] {
+    color: hsl(var(--primary));
+    font-weight: 600;
+  }
+  [data-toc-chevron].expanded {
+    transform: rotate(180deg);
+  }
+</style>
+
+<script>
+  function setupTOC() {
+    // --- Mobile toggle ---
+    document.querySelectorAll('[data-toc-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const list = btn.closest('[data-toc]')?.querySelector('[data-toc-list]');
+        const chevron = btn.querySelector('[data-toc-chevron]');
+        list?.classList.toggle('hidden');
+        chevron?.classList.toggle('expanded');
+      });
+    });
+
+    // --- Auto-collapse on mobile link click ---
+    document.querySelectorAll('.toc-mobile [data-toc-link]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const nav = link.closest('[data-toc]');
+        const list = nav?.querySelector('[data-toc-list]');
+        const chevron = nav?.querySelector('[data-toc-chevron]');
+        setTimeout(() => {
+          list?.classList.add('hidden');
+          chevron?.classList.remove('expanded');
+        }, 150);
+      });
+    });
+
+    // --- Intersection Observer for active heading ---
+    const allLinks = document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]');
+    if (allLinks.length === 0) return;
+
+    const slugs = [...new Set([...allLinks].map((l) => l.dataset.tocLink!))];
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            allLinks.forEach((link) => {
+              if (link.dataset.tocLink === id) {
+                link.setAttribute('data-active', '');
+              } else {
+                link.removeAttribute('data-active');
+              }
+            });
+          }
+        }
+      },
+      { rootMargin: '0px 0px -80% 0px' },
+    );
+
+    for (const slug of slugs) {
+      const el = document.getElementById(slug);
+      if (el) observer.observe(el);
+    }
+  }
+
+  setupTOC();
+  document.addEventListener('astro:after-swap', setupTOC);
+</script>

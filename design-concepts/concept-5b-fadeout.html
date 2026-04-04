@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 5B: Avatar Fades Out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #060608;
+    --glass: rgba(255, 180, 100, 0.04);
+    --glass-border: rgba(255, 180, 100, 0.1);
+    --text: #ede8e0;
+    --text-muted: #8a8279;
+    --amber: #e89040;
+    --amber-soft: #d4863c;
+    --amber-glow: rgba(232, 144, 64, 0.15);
+    --red-warm: #c45a3c;
+    --nebula-purple: rgba(80, 40, 90, 0.25);
+    --nebula-amber: rgba(180, 100, 40, 0.12);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+  }
+
+  #starfield { position: fixed; inset: 0; z-index: 0; }
+
+  .nebula-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .nebula-1 {
+    background: radial-gradient(ellipse 600px 400px at 20% 30%, var(--nebula-purple), transparent);
+    opacity: 0.6; animation: nebulaDrift1 30s ease-in-out infinite;
+  }
+  .nebula-2 {
+    background: radial-gradient(ellipse 500px 350px at 75% 60%, var(--nebula-amber), transparent);
+    opacity: 0.5; animation: nebulaDrift2 25s ease-in-out infinite;
+  }
+  @keyframes nebulaDrift1 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(40px,20px); } }
+  @keyframes nebulaDrift2 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-30px,-25px); } }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0.025;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px;
+  }
+
+  body > *:not(#starfield):not(.nebula-layer):not(.grain) { position: relative; z-index: 3; }
+
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 2rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(6, 6, 8, 0.5); backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 180, 100, 0.06);
+  }
+  .logo { font-size: 0.85rem; font-weight: 500; letter-spacing: 0.02em; }
+  nav { display: flex; align-items: center; gap: 0.25rem; }
+  nav a {
+    color: var(--text-muted); text-decoration: none; font-size: 0.8rem;
+    padding: 0.4rem 0.9rem; border-radius: 100px; transition: all 0.3s;
+  }
+  nav a:hover { color: var(--text); background: rgba(255, 180, 100, 0.06); }
+
+  /* Avatar */
+  .avatar-float {
+    position: fixed; z-index: 50;
+    will-change: transform, width, height, top, left, opacity;
+  }
+  .avatar-ring {
+    width: 100%; height: 100%;
+    border-radius: 50%; padding: 3px;
+    background: conic-gradient(from 0deg, var(--amber), var(--red-warm), var(--amber-soft), var(--amber));
+    animation: ringGlow 8s ease-in-out infinite;
+  }
+  .avatar-ring::after {
+    content: ''; position: absolute; inset: -6px; border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--amber), transparent, var(--amber));
+    opacity: 0.15; filter: blur(10px); animation: ringRotate 12s linear infinite;
+  }
+  @keyframes ringGlow {
+    0%, 100% { box-shadow: 0 0 20px var(--amber-glow); }
+    50% { box-shadow: 0 0 30px var(--amber-glow), 0 0 60px rgba(232,144,64,0.06); }
+  }
+  @keyframes ringRotate { to { transform: rotate(360deg); } }
+  .avatar-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    overflow: hidden; position: relative; z-index: 1;
+  }
+  .avatar-inner img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(2); transform-origin: 45% 26%;
+  }
+
+  .hero-section { height: 400vh; position: relative; }
+  .hero-sticky {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 0 2rem; overflow: hidden;
+  }
+
+  .hero-name {
+    font-weight: 300; font-size: clamp(3rem, 10vw, 7rem);
+    line-height: 1; text-align: center; letter-spacing: -0.03em;
+    will-change: transform, opacity;
+  }
+
+  .hero-tagline {
+    margin-top: 1.5rem; max-width: 520px; text-align: center;
+    font-size: 1.1rem; font-weight: 300; color: var(--text-muted);
+    line-height: 1.7; opacity: 0; will-change: opacity, transform;
+  }
+  .hero-tagline a {
+    color: var(--amber); text-decoration: none; font-weight: 500;
+    border-bottom: 1px solid rgba(232,144,64,0.3); transition: border-color 0.3s;
+  }
+  .hero-tagline a:hover { border-color: var(--amber); }
+
+  .hero-topics {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 0.5rem; margin-top: 1.25rem; opacity: 0; will-change: opacity;
+  }
+  .hero-topics span {
+    font-size: 0.75rem; color: var(--text-muted);
+    padding: 0.4rem 1rem; border-radius: 100px;
+    border: 1px solid var(--glass-border); background: var(--glass);
+    backdrop-filter: blur(8px); transition: all 0.4s;
+  }
+  .hero-topics span:hover {
+    color: var(--amber); border-color: var(--amber);
+    background: rgba(232,144,64,0.06); transform: translateY(-2px);
+  }
+
+  .blog-section { height: 450vh; position: relative; }
+  .blog-sticky {
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .blog-label {
+    text-align: center; font-size: 0.7rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 2rem;
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+  }
+  .blog-label::before, .blog-label::after {
+    content: ''; width: 30px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--glass-border));
+  }
+  .blog-label::after { background: linear-gradient(90deg, var(--glass-border), transparent); }
+
+  .blog-track {
+    display: flex; gap: 1.5rem;
+    padding: 0 calc(50vw - 260px);
+    will-change: transform; align-items: center;
+  }
+  .blog-card {
+    flex: 0 0 520px; background: var(--glass);
+    border: 1px solid var(--glass-border); border-radius: 20px;
+    overflow: hidden; cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+    backdrop-filter: blur(12px);
+  }
+  .blog-card:hover {
+    border-color: rgba(232,144,64,0.25);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.4), 0 0 50px rgba(232,144,64,0.04);
+  }
+  .blog-card .card-image { width: 100%; aspect-ratio: 16/9; position: relative; overflow: hidden; }
+  .blog-card:nth-child(1) .card-image { background: linear-gradient(135deg, #1a0f2e, #0f1520, #1a1008); }
+  .blog-card:nth-child(2) .card-image { background: linear-gradient(135deg, #0f1520, #1a1008, #0d0a14); }
+  .blog-card:nth-child(3) .card-image { background: linear-gradient(135deg, #1a1008, #0d0a14, #0f1520); }
+  .blog-card:nth-child(4) .card-image { background: linear-gradient(135deg, #0d0a14, #0f1520, #1a0f2e); }
+  .blog-card:nth-child(5) .card-image { background: linear-gradient(135deg, #14100a, #1a0f2e, #0f1520); }
+  .blog-card .card-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(6,6,8,0.6));
+  }
+  .blog-card .card-body { padding: 1.5rem 1.75rem 1.75rem; }
+  .blog-card .card-date {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.5rem;
+  }
+  .blog-card h3 { font-size: 1.3rem; font-weight: 500; line-height: 1.35; margin-bottom: 0.6rem; transition: color 0.3s; }
+  .blog-card:hover h3 { color: var(--amber); }
+  .blog-card .card-excerpt { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+  .blog-card .card-tags { margin-top: 1rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .blog-card .card-tags span {
+    font-size: 0.65rem; color: var(--text-muted); padding: 0.25rem 0.7rem;
+    border-radius: 100px; border: 1px solid var(--glass-border); transition: all 0.3s;
+  }
+  .blog-card:hover .card-tags span { border-color: rgba(232,144,64,0.3); color: var(--amber-soft); }
+  .blog-card.active-card {
+    transform: scale(1.04); opacity: 1 !important;
+    border-color: rgba(232,144,64,0.15); box-shadow: 0 0 60px rgba(232,144,64,0.05);
+  }
+  .blog-card.dim-card { transform: scale(0.93); opacity: 0.45; }
+
+  .blog-nav { display: flex; justify-content: center; gap: 0.6rem; margin-top: 2rem; }
+  .blog-nav .nav-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: rgba(255,180,100,0.15); transition: all 0.4s;
+  }
+  .blog-nav .nav-dot.active {
+    background: var(--amber); box-shadow: 0 0 12px var(--amber-glow); transform: scale(1.4);
+  }
+
+  footer {
+    border-top: 1px solid rgba(255,180,100,0.06);
+    padding: 2rem; text-align: center; font-size: 0.75rem; color: var(--text-muted);
+  }
+
+  .concept-label {
+    position: fixed; bottom: 1rem; right: 1rem;
+    background: var(--amber); color: var(--bg);
+    font-size: 0.6rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 0.35rem 0.7rem;
+    border-radius: 100px; z-index: 200;
+  }
+
+  @media (max-width: 768px) {
+    .hero-section { height: 350vh; }
+    .blog-track { padding: 0 2rem; }
+    .blog-card { flex: 0 0 85vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="concept-label">5B — Fade Out</div>
+
+<canvas id="starfield"></canvas>
+<div class="nebula-layer nebula-1"></div>
+<div class="nebula-layer nebula-2"></div>
+<div class="grain"></div>
+
+<header>
+  <div class="logo">Felipe Echandi</div>
+  <nav>
+    <a href="#">Blog</a>
+    <a href="#">About</a>
+    <a href="#">EN / ES</a>
+  </nav>
+</header>
+
+<div class="avatar-float" id="avatarFloat">
+  <div class="avatar-ring">
+    <div class="avatar-inner">
+      <img src="felipe-profile.jpeg" alt="Felipe Echandi">
+    </div>
+  </div>
+</div>
+
+<section class="hero-section">
+  <div class="hero-sticky">
+    <div class="hero-name" id="heroName">Felipe Echandi</div>
+    <p class="hero-tagline" id="heroTagline">
+      I like imagining and building the future. My startup
+      <a href="#">Cuanto</a> and writing are my current ways of doing so.
+    </p>
+    <div class="hero-topics" id="heroTopics">
+      <span>Technology</span>
+      <span>Urbanism</span>
+      <span>Fintech</span>
+      <span>Philosophy</span>
+      <span>Photography</span>
+    </div>
+  </div>
+</section>
+
+<section class="blog-section">
+  <div class="blog-sticky">
+    <div class="blog-label">Latest Writing</div>
+    <div class="blog-track" id="blogTrack">
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2026.03.15 — 8 min</div><h3>Building the Future of Payments in Latin America</h3><p class="card-excerpt">Exploring the intersection of fintech innovation and financial inclusion across emerging markets.</p><div class="card-tags"><span>Fintech</span><span>Startups</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2026.02.20 — 12 min</div><h3>Urbemena: Rethinking City Design for the Tropics</h3><p class="card-excerpt">What would our cities look like if we designed them for how people actually live?</p><div class="card-tags"><span>Urbanism</span><span>Panama</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2026.01.10 — 6 min</div><h3>The Spell of Plato and the Illusion of Status Quo</h3><p class="card-excerpt">On how ancient philosophical frameworks shape our assumptions about change.</p><div class="card-tags"><span>Philosophy</span><span>Writing</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2025.12.05 — 5 min</div><h3>Travel Photography: Capturing Stories in Motion</h3><p class="card-excerpt">A meditation on seeing places through a lens and the stories that emerge from stillness.</p><div class="card-tags"><span>Photography</span><span>Travel</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2025.11.18 — 4 min</div><h3>The Authoritarian Cat: A Political Parable</h3><p class="card-excerpt">Sometimes the most profound political insights come from the most unexpected places.</p><div class="card-tags"><span>Philosophy</span><span>Satire</span></div></div></div>
+    </div>
+    <div class="blog-nav">
+      <div class="nav-dot" data-i="0"></div>
+      <div class="nav-dot" data-i="1"></div>
+      <div class="nav-dot" data-i="2"></div>
+      <div class="nav-dot" data-i="3"></div>
+      <div class="nav-dot" data-i="4"></div>
+    </div>
+  </div>
+</section>
+
+<footer><p>&copy; 2026 Felipe Echandi</p></footer>
+
+<script>
+// ── Starfield ──
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+const STAR_COUNT = 350;
+const stars = [];
+for (let i = 0; i < STAR_COUNT; i++) {
+  const depth = Math.random();
+  const r = Math.random();
+  let color;
+  if (r < 0.6) color = {r:255,g:245,b:230};
+  else if (r < 0.85) color = {r:255,g:200,b:140};
+  else if (r < 0.95) color = {r:230,g:160,b:100};
+  else color = {r:200,g:140,b:120};
+  stars.push({ x: Math.random()*2000-500, y: Math.random()*2000-500, depth, size: 0.3+depth*1.8, color, twinkleSpeed: 0.5+Math.random()*2, twinkleOffset: Math.random()*Math.PI*2 });
+}
+let scrollY = 0;
+window.addEventListener('scroll', () => { scrollY = window.pageYOffset; }, { passive: true });
+
+function drawStars(time) {
+  ctx.clearRect(0,0,W,H);
+  const pb = scrollY * 0.05;
+  for (const s of stars) {
+    const px = s.x - pb*s.depth*0.5;
+    const py = s.y - pb*(0.3+s.depth*0.7);
+    const sx = ((px%W)+W)%W;
+    const sy = ((py%H)+H)%H;
+    const tw = 0.4+0.6*(0.5+0.5*Math.sin(time*0.001*s.twinkleSpeed+s.twinkleOffset));
+    const alpha = (0.15+s.depth*0.85)*tw;
+    ctx.beginPath(); ctx.arc(sx,sy,s.size,0,Math.PI*2);
+    ctx.fillStyle = `rgba(${s.color.r},${s.color.g},${s.color.b},${alpha})`; ctx.fill();
+    if (s.depth > 0.7) { ctx.beginPath(); ctx.arc(sx,sy,s.size*3,0,Math.PI*2); ctx.fillStyle = `rgba(${s.color.r},${s.color.g},${s.color.b},${alpha*0.08})`; ctx.fill(); }
+  }
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+// ── Scroll animation ──
+function lerp(a,b,t) { return a+(b-a)*Math.max(0,Math.min(1,t)); }
+function easeOut(t) { return 1-Math.pow(1-t,3); }
+function getProgress(el) {
+  const rect = el.getBoundingClientRect();
+  const total = el.offsetHeight - window.innerHeight;
+  return Math.max(0, Math.min(1, -rect.top / total));
+}
+
+const avatarFloat = document.getElementById('avatarFloat');
+const heroName = document.getElementById('heroName');
+const heroTagline = document.getElementById('heroTagline');
+const heroTopics = document.getElementById('heroTopics');
+const heroSection = document.querySelector('.hero-section');
+const blogSection = document.querySelector('.blog-section');
+const blogTrack = document.getElementById('blogTrack');
+const blogCards = document.querySelectorAll('.blog-card');
+const blogDots = document.querySelectorAll('.nav-dot');
+
+const AVATAR_START_SIZE = 180;
+
+function onScroll() {
+  const hp = getProgress(heroSection);
+
+  // Avatar: center -> drifts up-left and fades out
+  const moveP = easeOut(Math.min(hp / 0.35, 1));
+  const fadeP = Math.max(0, (hp - 0.25) / 0.2); // starts fading at 25%, gone by 45%
+  const startX = window.innerWidth / 2 - AVATAR_START_SIZE / 2;
+  const startY = window.innerHeight / 2 - AVATAR_START_SIZE / 2 - 60;
+  const size = lerp(AVATAR_START_SIZE, 100, moveP);
+  const x = lerp(startX, startX * 0.3, moveP);
+  const y = lerp(startY, startY * 0.2, moveP);
+
+  avatarFloat.style.width = size + 'px';
+  avatarFloat.style.height = size + 'px';
+  avatarFloat.style.left = x + 'px';
+  avatarFloat.style.top = y + 'px';
+  avatarFloat.style.opacity = lerp(1, 0, fadeP);
+
+  // Name: stays centered, shifts up slightly
+  const nameY = lerp(0, -40, Math.min(hp / 0.4, 1));
+  heroName.style.transform = `translateY(${nameY}px)`;
+
+  // Tagline
+  const tagP = Math.max(0, (hp - 0.2) / 0.2);
+  heroTagline.style.opacity = lerp(0, 1, tagP);
+  heroTagline.style.transform = `translateY(${lerp(20, 0, tagP)}px)`;
+
+  // Topics
+  const topP = Math.max(0, (hp - 0.35) / 0.15);
+  heroTopics.style.opacity = lerp(0, 1, topP);
+
+  // Fade out
+  if (hp > 0.75) {
+    const fade = lerp(1, 0, (hp - 0.75) / 0.25);
+    heroName.style.opacity = fade;
+    heroTagline.style.opacity = Math.min(fade, tagP);
+    heroTopics.style.opacity = Math.min(fade, topP);
+  } else {
+    heroName.style.opacity = 1;
+  }
+
+  // Blog
+  const blp = getProgress(blogSection);
+  const maxScroll = blogTrack.scrollWidth - window.innerWidth;
+  blogTrack.style.transform = `translateX(${-blp * maxScroll}px)`;
+  const activeIdx = Math.min(Math.floor(blp * blogCards.length), blogCards.length - 1);
+  blogCards.forEach((c, i) => {
+    c.classList.toggle('active-card', i === activeIdx);
+    c.classList.toggle('dim-card', i !== activeIdx);
+  });
+  blogDots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+}
+
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+</script>
+</body>
+</html>

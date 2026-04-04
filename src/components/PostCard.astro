@@ -1,0 +1,45 @@
+---
+import { formatDate } from '@/lib/utils';
+import { getPostSlug } from '@/lib/posts';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  lang: string;
+}
+
+const { post, lang } = Astro.props;
+const { title, date, summary, tags, image } = post.data;
+const slug = getPostSlug(post);
+---
+
+<a href={`/${lang}/blog/${slug}`} class="group block">
+  <article class="rounded-lg border border-border bg-card p-4 transition-colors hover:border-primary/50 hover:bg-accent/50">
+    {image && !image.includes('placeholder') && (
+      <img
+        src={image}
+        alt={title}
+        class="mb-4 aspect-video w-full rounded-md object-cover"
+        loading="lazy"
+      />
+    )}
+    <h3 class="mb-2 text-lg font-semibold text-card-foreground group-hover:text-primary transition-colors">
+      {title}
+    </h3>
+    <time class="text-sm text-muted-foreground" datetime={date}>
+      {formatDate(date, lang)}
+    </time>
+    {summary && (
+      <p class="mt-2 line-clamp-2 text-sm text-muted-foreground">{summary}</p>
+    )}
+    {tags.length > 0 && (
+      <div class="mt-3 flex flex-wrap gap-1.5">
+        {tags.map((tag) => (
+          <span class="rounded-full bg-secondary px-2 py-0.5 text-xs text-secondary-foreground">
+            {tag}
+          </span>
+        ))}
+      </div>
+    )}
+  </article>
+</a>

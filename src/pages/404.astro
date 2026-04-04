@@ -1,0 +1,170 @@
+---
+import HomeLayout from '@/layouts/HomeLayout.astro';
+import Starfield from '@/components/home/Starfield.astro';
+import BackgroundLayers from '@/components/home/BackgroundLayers.astro';
+import HomeHeader from '@/components/home/HomeHeader.astro';
+---
+
+<HomeLayout lang="en">
+  <Starfield />
+  <BackgroundLayers />
+  <HomeHeader lang="en" />
+
+  <div class="content">
+    <div class="not-found">
+      <div class="not-found-code">404</div>
+
+      <!-- English -->
+      <div id="notfound-en">
+        <div class="not-found-label">INSUFFICIENT DATA FOR MEANINGFUL ANSWER</div>
+        <p class="not-found-body">
+          Multivac has processed your request across all available data banks.
+          The page you seek does not exist in this timeline — or in any other
+          that Multivac can currently access.
+        </p>
+        <div class="not-found-terminal">
+          <span class="not-found-prompt">&gt;</span> It may be that this content has not yet been translated,<br>
+          <span class="not-found-prompt">&gt;</span> or that entropy has claimed it prematurely.<br>
+          <span class="not-found-prompt">&gt;</span> <span class="not-found-blink">_</span>
+        </div>
+      </div>
+
+      <!-- Español -->
+      <div id="notfound-es" style="display:none;">
+        <div class="not-found-label">DATOS INSUFICIENTES PARA UNA RESPUESTA SIGNIFICATIVA</div>
+        <p class="not-found-body">
+          Multivac ha procesado tu solicitud a través de todos los bancos de datos disponibles.
+          La página que buscas no existe en esta línea temporal — ni en ninguna otra
+          a la que Multivac pueda acceder actualmente.
+        </p>
+        <div class="not-found-terminal">
+          <span class="not-found-prompt">&gt;</span> Es posible que este contenido aún no haya sido traducido,<br>
+          <span class="not-found-prompt">&gt;</span> o que la entropía lo haya reclamado prematuramente.<br>
+          <span class="not-found-prompt">&gt;</span> <span class="not-found-blink">_</span>
+        </div>
+      </div>
+
+      <div class="not-found-actions">
+        <a href="/en/" class="not-found-link">Return to origin</a>
+        <a href="/es/" class="not-found-link not-found-link-alt">Volver al inicio</a>
+      </div>
+    </div>
+  </div>
+</HomeLayout>
+
+<style>
+  .not-found {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    padding: 6rem 1.5rem 3rem;
+    position: relative; z-index: 5;
+  }
+  .not-found-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6rem; font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--amber);
+    opacity: 0.15;
+    line-height: 1;
+  }
+  .not-found-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem; font-weight: 500;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--amber);
+    margin-top: 1rem; margin-bottom: 2rem;
+  }
+  .not-found-body {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.1rem; font-weight: 300;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 480px;
+    margin: 0 auto 2rem;
+  }
+  .not-found-terminal {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    line-height: 2;
+    text-align: left;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 6px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 2.5rem;
+    backdrop-filter: blur(12px);
+  }
+  .not-found-prompt {
+    color: var(--amber);
+  }
+  .not-found-blink {
+    animation: blink 1.2s step-end infinite;
+  }
+  .not-found-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+  }
+  .not-found-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--amber); text-decoration: none;
+    padding: 0.6rem 1.5rem; border-radius: 4px;
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    backdrop-filter: blur(8px);
+    transition: all 0.3s;
+  }
+  .not-found-link:hover {
+    border-color: var(--amber);
+    background: rgba(232,144,64,0.06);
+    box-shadow: 0 0 20px rgba(232,144,64,0.08);
+  }
+  .not-found-link-alt {
+    color: var(--text-muted);
+  }
+  .not-found-link-alt:hover {
+    color: var(--amber);
+  }
+
+  @media (max-width: 768px) {
+    .not-found-code { font-size: 4rem; }
+    .not-found-label { font-size: 0.6rem; letter-spacing: 0.15em; }
+    .not-found-body { font-size: 1rem; }
+  }
+</style>
+
+<script is:inline>
+// Detect language from URL
+(function() {
+  var isEs = window.location.pathname.startsWith('/es');
+  if (isEs) {
+    var en = document.getElementById('notfound-en');
+    var es = document.getElementById('notfound-es');
+    if (en) en.style.display = 'none';
+    if (es) es.style.display = '';
+    document.documentElement.lang = 'es';
+  }
+})();
+
+var scanLine = document.getElementById('scanLine');
+if (scanLine) {
+  var scanPos = 0;
+  var H = window.innerHeight;
+  (function animateScan() {
+    scanPos += 0.3; if (scanPos > H) scanPos = -2;
+    scanLine.style.transform = 'translateY(' + scanPos + 'px)';
+    requestAnimationFrame(animateScan);
+  })();
+}
+(function() {
+  var root = document.documentElement;
+  if (localStorage.getItem('home-theme') === 'light') root.classList.add('light');
+  var btn = document.getElementById('themeToggle');
+  if (btn) btn.addEventListener('click', function() {
+    root.classList.toggle('light');
+    localStorage.setItem('home-theme', root.classList.contains('light') ? 'light' : 'dark');
+  });
+})();
+</script>

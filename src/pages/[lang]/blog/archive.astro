@@ -1,0 +1,44 @@
+---
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import { getPostsByLang, getPostSlug } from '@/lib/posts';
+import { formatDate } from '@/lib/utils';
+import { locales } from '@/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const posts = await getPostsByLang(lang);
+const title = lang === 'es' ? 'Archivo' : 'Archive';
+
+const postsByYear = new Map<number, typeof posts>();
+for (const post of posts) {
+  const year = new Date(post.data.date).getFullYear();
+  if (!postsByYear.has(year)) postsByYear.set(year, []);
+  postsByYear.get(year)!.push(post);
+}
+const years = [...postsByYear.keys()].sort((a, b) => b - a);
+---
+
+<BlogLayout title={title} lang={lang}>
+  <h1>{title}</h1>
+
+  {years.map((year) => (
+    <section>
+      <h2 class="blog-archive-year">{year}</h2>
+      <ul class="blog-archive-list">
+        {postsByYear.get(year)!.map((post) => (
+          <li class="blog-archive-item">
+            <time datetime={post.data.date}>
+              {formatDate(post.data.date, lang)}
+            </time>
+            <a href={`/${lang}/blog/${getPostSlug(post)}`}>
+              {post.data.title}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</BlogLayout>

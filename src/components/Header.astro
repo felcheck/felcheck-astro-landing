@@ -1,0 +1,48 @@
+---
+import ThemeToggle from './ThemeToggle.astro';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import MobileMenu from './MobileMenu.astro';
+import { getDictionary } from '@/i18n';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const dict = getDictionary(lang);
+---
+
+<header class="sticky top-0 z-50 border-b border-border bg-background/80 backdrop-blur-sm">
+  <nav class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
+    <a href={`/${lang}/`} class="text-lg font-bold text-foreground hover:text-primary transition-colors">
+      {dict.common.siteName}
+    </a>
+
+    <!-- Desktop nav -->
+    <div class="hidden items-center gap-6 md:flex">
+      <a href={`/${lang}/blog`} class="text-sm text-muted-foreground hover:text-foreground transition-colors">
+        {dict.navigation.blog}
+      </a>
+      <ThemeToggle lang={lang} />
+      <LanguageSwitcher lang={lang} />
+    </div>
+
+    <!-- Mobile menu button -->
+    <div class="flex items-center gap-3 md:hidden">
+      <ThemeToggle lang={lang} />
+      <button
+        id="mobile-menu-btn"
+        class="text-muted-foreground hover:text-foreground"
+        aria-label="Toggle menu"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" x2="20" y1="12" y2="12"></line>
+          <line x1="4" x2="20" y1="6" y2="6"></line>
+          <line x1="4" x2="20" y1="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <MobileMenu lang={lang} />
+</header>

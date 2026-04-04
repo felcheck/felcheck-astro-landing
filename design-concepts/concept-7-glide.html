@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Concept 7: Glide — L-Path to Header</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #060608;
+    --glass: rgba(255, 180, 100, 0.04);
+    --glass-border: rgba(255, 180, 100, 0.1);
+    --text: #ede8e0;
+    --text-muted: #8a8279;
+    --amber: #e89040;
+    --amber-soft: #d4863c;
+    --amber-glow: rgba(232, 144, 64, 0.15);
+    --red-warm: #c45a3c;
+    --nebula-purple: rgba(80, 40, 90, 0.25);
+    --nebula-amber: rgba(180, 100, 40, 0.12);
+    --grid-line: rgba(232, 144, 64, 0.025);
+    --grid-strong: rgba(232, 144, 64, 0.05);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ═══ LAYER 0: Starfield canvas ═══ */
+  #starfield { position: fixed; inset: 0; z-index: 0; }
+
+  /* ═══ LAYER 1: Nebulae ═══ */
+  .nebula-layer { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .nebula-1 {
+    background: radial-gradient(ellipse 600px 400px at 20% 30%, var(--nebula-purple), transparent);
+    opacity: 0.6; animation: nebulaDrift1 30s ease-in-out infinite;
+  }
+  .nebula-2 {
+    background: radial-gradient(ellipse 500px 350px at 75% 60%, var(--nebula-amber), transparent);
+    opacity: 0.5; animation: nebulaDrift2 25s ease-in-out infinite;
+  }
+  @keyframes nebulaDrift1 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(40px,20px); } }
+  @keyframes nebulaDrift2 { 0%, 100% { transform: translate(0,0); } 50% { transform: translate(-30px,-25px); } }
+
+  /* ═══ LAYER 2: Blueprint grid ═══ */
+  .grid-overlay {
+    position: fixed; inset: 0; z-index: 2; pointer-events: none;
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(var(--grid-strong) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px);
+    background-size: 20px 20px, 20px 20px, 100px 100px, 100px 100px;
+  }
+
+  /* ═══ LAYER 3: Grain ═══ */
+  .grain {
+    position: fixed; inset: 0; z-index: 3; pointer-events: none; opacity: 0.02;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 256px;
+  }
+
+  /* ═══ LAYER 4: Scan line ═══ */
+  .scan-line {
+    position: fixed; left: 0; right: 0; height: 1px; z-index: 4;
+    background: linear-gradient(90deg, transparent 10%, var(--amber), transparent 90%);
+    opacity: 0.12; pointer-events: none; will-change: transform;
+  }
+
+  body > *:not(#starfield):not(.nebula-layer):not(.grid-overlay):not(.grain):not(.scan-line):not(.identity-float) {
+    position: relative; z-index: 5;
+  }
+
+  /* ═══ Header ═══ */
+  header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 1rem 2rem; height: 52px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(6, 6, 8, 0);
+    backdrop-filter: blur(0px);
+    border-bottom: 1px solid transparent;
+    transition: background 0.5s, backdrop-filter 0.5s, border-color 0.5s;
+  }
+  header.visible {
+    background: rgba(6, 6, 8, 0.6);
+    backdrop-filter: blur(20px);
+    border-bottom-color: rgba(232, 144, 64, 0.06);
+  }
+  .header-left {
+    display: flex; align-items: center; gap: 0.6rem;
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .header-left.visible { opacity: 1; }
+  .header-avatar-slot {
+    width: 30px; height: 30px; border-radius: 50%;
+    overflow: hidden; flex-shrink: 0;
+    border: 1.5px solid rgba(232, 144, 64, 0.4);
+  }
+  .header-avatar-slot img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(2); transform-origin: 45% 26%;
+  }
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--amber);
+  }
+  .logo .blink { animation: blink 1.2s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  nav { display: flex; align-items: center; gap: 0.25rem; }
+  nav a {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--text-muted); text-decoration: none; font-size: 0.65rem;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    padding: 0.4rem 0.9rem; border-radius: 100px; transition: all 0.3s;
+  }
+  nav a:hover { color: var(--amber); background: rgba(232,144,64,0.06); }
+
+  /* ═══ Floating identity (avatar + name) ═══ */
+  .identity-float {
+    position: fixed; z-index: 101;
+    display: flex; flex-direction: column; align-items: center;
+    gap: 1rem;
+    pointer-events: none;
+    will-change: left, top;
+  }
+
+  .avatar-ring {
+    border-radius: 50%; padding: 3px;
+    background: conic-gradient(from 0deg, var(--amber), var(--red-warm), var(--amber-soft), var(--amber));
+    animation: ringGlow 8s ease-in-out infinite;
+    position: relative;
+    flex-shrink: 0;
+    will-change: width, height;
+  }
+  .avatar-ring::after {
+    content: ''; position: absolute; inset: -8px; border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--amber), transparent, var(--amber));
+    filter: blur(12px); animation: ringRotate 12s linear infinite;
+    will-change: opacity;
+  }
+  @keyframes ringGlow {
+    0%, 100% { box-shadow: 0 0 20px var(--amber-glow); }
+    50% { box-shadow: 0 0 35px var(--amber-glow), 0 0 70px rgba(232,144,64,0.06); }
+  }
+  @keyframes ringRotate { to { transform: rotate(360deg); } }
+  .avatar-inner {
+    width: 100%; height: 100%; border-radius: 50%;
+    overflow: hidden; position: relative; z-index: 1;
+  }
+  .avatar-inner img {
+    width: 100%; height: 100%; object-fit: cover;
+    transform: scale(2); transform-origin: 45% 26%;
+  }
+
+  .identity-name {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 300; line-height: 1; letter-spacing: -0.03em;
+    white-space: nowrap; color: var(--text);
+  }
+
+  /* ═══ HERO ═══ */
+  .hero-section { height: 500vh; position: relative; }
+  .hero-sticky {
+    position: sticky; top: 0; height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 0 2rem; overflow: hidden;
+  }
+
+  .hero-rule {
+    width: 60px; height: 1px; margin: 0.8rem auto;
+    background: linear-gradient(90deg, transparent, var(--amber), transparent);
+    opacity: 0; will-change: opacity;
+  }
+  .hero-tagline {
+    max-width: 520px; text-align: center;
+    font-size: 1.1rem; font-weight: 300; color: var(--text-muted);
+    line-height: 1.7; opacity: 0; will-change: opacity, transform;
+  }
+  .hero-tagline a {
+    color: var(--amber); text-decoration: none; font-weight: 500;
+    border-bottom: 1px solid rgba(232,144,64,0.3); transition: border-color 0.3s;
+  }
+  .hero-tagline a:hover { border-color: var(--amber); }
+
+  .hero-topics {
+    display: flex; flex-wrap: wrap; justify-content: center;
+    gap: 0.5rem; margin-top: 1.25rem; opacity: 0; will-change: opacity;
+  }
+  .hero-topics span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem; color: var(--text-muted);
+    padding: 0.4rem 1rem; border-radius: 2px;
+    border: 1px solid var(--glass-border); background: var(--glass);
+    backdrop-filter: blur(8px); transition: all 0.4s;
+    letter-spacing: 0.04em;
+  }
+  .hero-topics span:hover {
+    color: var(--amber); border-color: var(--amber);
+    background: rgba(232,144,64,0.06);
+    box-shadow: 0 0 20px rgba(232,144,64,0.08);
+    transform: translateY(-2px);
+  }
+
+  /* ═══ BLOG ═══ */
+  .blog-section { height: 450vh; position: relative; }
+  .blog-sticky {
+    position: sticky; top: 0; height: 100vh; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .blog-label {
+    text-align: center; font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.2em;
+    text-transform: uppercase; color: var(--text-muted); margin-bottom: 2rem;
+    display: flex; align-items: center; justify-content: center; gap: 1rem;
+  }
+  .blog-label::before, .blog-label::after {
+    content: ''; width: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(232,144,64,0.2));
+  }
+  .blog-label::after { background: linear-gradient(90deg, rgba(232,144,64,0.2), transparent); }
+
+  .blog-track {
+    display: flex; gap: 1.5rem;
+    padding: 0 calc(50vw - 260px);
+    will-change: transform; align-items: center;
+  }
+  .blog-card {
+    flex: 0 0 520px; background: rgba(232,144,64,0.02);
+    border: 1px solid var(--glass-border); border-radius: 4px;
+    overflow: hidden; cursor: pointer;
+    transition: all 0.5s cubic-bezier(0.25,0.46,0.45,0.94);
+    backdrop-filter: blur(12px);
+  }
+  .blog-card:hover {
+    border-color: rgba(232,144,64,0.3);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.4), 0 0 40px rgba(232,144,64,0.04);
+  }
+  .blog-card .card-image { width: 100%; aspect-ratio: 16/9; position: relative; overflow: hidden; }
+  .blog-card:nth-child(1) .card-image { background: linear-gradient(135deg, #1a0f2e, #0f1520, #1a1008); }
+  .blog-card:nth-child(2) .card-image { background: linear-gradient(135deg, #0f1520, #1a1008, #0d0a14); }
+  .blog-card:nth-child(3) .card-image { background: linear-gradient(135deg, #1a1008, #0d0a14, #0f1520); }
+  .blog-card:nth-child(4) .card-image { background: linear-gradient(135deg, #0d0a14, #0f1520, #1a0f2e); }
+  .blog-card:nth-child(5) .card-image { background: linear-gradient(135deg, #14100a, #1a0f2e, #0f1520); }
+  .blog-card .card-image::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 40%, rgba(6,6,8,0.6));
+  }
+  .blog-card .card-image::before {
+    content: ''; position: absolute; inset: 0; z-index: 1;
+    background-image:
+      linear-gradient(rgba(232,144,64,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,144,64,0.03) 1px, transparent 1px);
+    background-size: 20px 20px; opacity: 0.5;
+  }
+  .blog-card .card-body { padding: 1.5rem 1.75rem 1.75rem; }
+  .blog-card .card-date {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.6rem;
+    color: var(--text-muted); letter-spacing: 0.06em; margin-bottom: 0.5rem;
+  }
+  .blog-card h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.3rem; font-weight: 500; line-height: 1.35;
+    margin-bottom: 0.6rem; transition: color 0.3s;
+  }
+  .blog-card:hover h3 { color: var(--amber); }
+  .blog-card .card-excerpt { font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+  .blog-card .card-tags { margin-top: 1rem; display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .blog-card .card-tags span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem; color: var(--text-muted); padding: 0.25rem 0.7rem;
+    border-radius: 2px; border: 1px solid var(--glass-border);
+    letter-spacing: 0.04em; transition: all 0.3s;
+  }
+  .blog-card:hover .card-tags span { border-color: rgba(232,144,64,0.3); color: var(--amber-soft); }
+  .blog-card.active-card {
+    transform: scale(1.04); opacity: 1 !important;
+    border-color: rgba(232,144,64,0.2);
+    box-shadow: 0 0 60px rgba(232,144,64,0.06), inset 0 0 30px rgba(232,144,64,0.02);
+  }
+  .blog-card.dim-card { transform: scale(0.93); opacity: 0.4; }
+
+  .blog-nav { display: flex; justify-content: center; gap: 0.6rem; margin-top: 2rem; }
+  .blog-nav .nav-dot {
+    width: 4px; height: 4px; border-radius: 1px;
+    background: rgba(255,180,100,0.15); transition: all 0.4s;
+  }
+  .blog-nav .nav-dot.active {
+    background: var(--amber); box-shadow: 0 0 12px var(--amber-glow);
+    width: 16px; border-radius: 2px;
+  }
+
+  footer {
+    border-top: 1px solid rgba(232,144,64,0.06);
+    padding: 2rem; text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem; color: var(--text-muted); letter-spacing: 0.08em;
+  }
+
+  .concept-label {
+    position: fixed; bottom: 1rem; right: 1rem;
+    background: var(--amber); color: var(--bg);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.55rem; font-weight: 700; letter-spacing: 0.1em;
+    text-transform: uppercase; padding: 0.35rem 0.7rem;
+    border-radius: 2px; z-index: 200;
+  }
+
+  @media (max-width: 768px) {
+    .hero-section { height: 400vh; }
+    .blog-track { padding: 0 2rem; }
+    .blog-card { flex: 0 0 85vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="concept-label">7 — Glide</div>
+
+<canvas id="starfield"></canvas>
+<div class="nebula-layer nebula-1"></div>
+<div class="nebula-layer nebula-2"></div>
+<div class="grid-overlay"></div>
+<div class="grain"></div>
+<div class="scan-line" id="scanLine"></div>
+
+<!-- Header: starts transparent, avatar+logo hidden until docked -->
+<header id="mainHeader">
+  <div class="header-left" id="headerLeft">
+    <div class="header-avatar-slot">
+      <img src="felipe-profile.jpeg" alt="Felipe Echandi">
+    </div>
+    <div class="logo">felcheck<span class="blink">_</span></div>
+  </div>
+  <nav>
+    <a href="#">Blog</a>
+    <a href="#">About</a>
+    <a href="#">EN / ES</a>
+  </nav>
+</header>
+
+<!-- Floating identity — animated via JS along L-path -->
+<div class="identity-float" id="identityFloat">
+  <div class="avatar-ring" id="avatarRing">
+    <div class="avatar-inner">
+      <img src="felipe-profile.jpeg" alt="Felipe Echandi">
+    </div>
+  </div>
+  <div class="identity-name" id="identityName">Felipe Echandi</div>
+</div>
+
+<!-- Hero section: 500vh for scroll room -->
+<section class="hero-section">
+  <div class="hero-sticky">
+    <div class="hero-rule" id="heroRule"></div>
+    <p class="hero-tagline" id="heroTagline">
+      I like imagining and building the future. My startup
+      <a href="#">Cuanto</a> and writing are my current ways of doing so.
+    </p>
+    <div class="hero-topics" id="heroTopics">
+      <span>Technology</span>
+      <span>Urbanism</span>
+      <span>Fintech</span>
+      <span>Philosophy</span>
+      <span>Photography</span>
+    </div>
+  </div>
+</section>
+
+<section class="blog-section">
+  <div class="blog-sticky">
+    <div class="blog-label">// Latest Writing</div>
+    <div class="blog-track" id="blogTrack">
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2026.03.15 — 8 min read</div><h3>Building the Future of Payments in Latin America</h3><p class="card-excerpt">Exploring the intersection of fintech innovation and financial inclusion across emerging markets.</p><div class="card-tags"><span>fintech</span><span>startups</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2026.02.20 — 12 min read</div><h3>Urbemena: Rethinking City Design for the Tropics</h3><p class="card-excerpt">What would our cities look like if we designed them for how people actually live?</p><div class="card-tags"><span>urbanism</span><span>panama</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2026.01.10 — 6 min read</div><h3>The Spell of Plato and the Illusion of Status Quo</h3><p class="card-excerpt">On how ancient philosophical frameworks shape our assumptions about change.</p><div class="card-tags"><span>philosophy</span><span>writing</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2025.12.05 — 5 min read</div><h3>Travel Photography: Capturing Stories in Motion</h3><p class="card-excerpt">A meditation on seeing places through a lens and the stories that emerge from stillness.</p><div class="card-tags"><span>photography</span><span>travel</span></div></div></div>
+      <div class="blog-card"><div class="card-image"></div><div class="card-body"><div class="card-date">2025.11.18 — 4 min read</div><h3>The Authoritarian Cat: A Political Parable</h3><p class="card-excerpt">Sometimes the most profound political insights come from the most unexpected places.</p><div class="card-tags"><span>philosophy</span><span>satire</span></div></div></div>
+    </div>
+    <div class="blog-nav">
+      <div class="nav-dot" data-i="0"></div>
+      <div class="nav-dot" data-i="1"></div>
+      <div class="nav-dot" data-i="2"></div>
+      <div class="nav-dot" data-i="3"></div>
+      <div class="nav-dot" data-i="4"></div>
+    </div>
+  </div>
+</section>
+
+<footer><p>&copy; 2026 Felipe Echandi // All rights reserved</p></footer>
+
+<script>
+// ═══ Starfield ═══
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+
+const STAR_COUNT = 300;
+const stars = [];
+for (let i = 0; i < STAR_COUNT; i++) {
+  const depth = Math.random();
+  const r = Math.random();
+  let color;
+  if (r < 0.6) color = {r:255,g:245,b:230};
+  else if (r < 0.85) color = {r:255,g:200,b:140};
+  else if (r < 0.95) color = {r:230,g:160,b:100};
+  else color = {r:200,g:140,b:120};
+  stars.push({ x: Math.random()*2000-500, y: Math.random()*2000-500, depth, size: 0.3+depth*1.5, color, twinkleSpeed: 0.5+Math.random()*2, twinkleOffset: Math.random()*Math.PI*2 });
+}
+
+let scrollY = 0;
+window.addEventListener('scroll', () => { scrollY = window.pageYOffset; }, { passive: true });
+
+function drawStars(time) {
+  ctx.clearRect(0,0,W,H);
+  const pb = scrollY * 0.05;
+  for (const s of stars) {
+    const px = s.x - pb*s.depth*0.5;
+    const py = s.y - pb*(0.3+s.depth*0.7);
+    const sx = ((px%W)+W)%W;
+    const sy = ((py%H)+H)%H;
+    const tw = 0.4+0.6*(0.5+0.5*Math.sin(time*0.001*s.twinkleSpeed+s.twinkleOffset));
+    const alpha = (0.15+s.depth*0.85)*tw;
+    ctx.beginPath(); ctx.arc(sx,sy,s.size,0,Math.PI*2);
+    ctx.fillStyle = `rgba(${s.color.r},${s.color.g},${s.color.b},${alpha})`; ctx.fill();
+    if (s.depth > 0.7) {
+      ctx.beginPath(); ctx.arc(sx,sy,s.size*3,0,Math.PI*2);
+      ctx.fillStyle = `rgba(${s.color.r},${s.color.g},${s.color.b},${alpha*0.06})`; ctx.fill();
+    }
+  }
+  requestAnimationFrame(drawStars);
+}
+requestAnimationFrame(drawStars);
+
+// ═══ Scan line ═══
+const scanLine = document.getElementById('scanLine');
+let scanPos = 0;
+function animateScan() {
+  scanPos += 0.3;
+  if (scanPos > H) scanPos = -2;
+  scanLine.style.transform = `translateY(${scanPos}px)`;
+  requestAnimationFrame(animateScan);
+}
+requestAnimationFrame(animateScan);
+
+// ═══ Scroll choreography ═══
+function lerp(a, b, t) { return a + (b - a) * Math.max(0, Math.min(1, t)); }
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+function clamp01(t) { return Math.max(0, Math.min(1, t)); }
+function getProgress(el) {
+  const rect = el.getBoundingClientRect();
+  const total = el.offsetHeight - window.innerHeight;
+  return Math.max(0, Math.min(1, -rect.top / total));
+}
+
+const identityFloat = document.getElementById('identityFloat');
+const avatarRing = document.getElementById('avatarRing');
+const identityName = document.getElementById('identityName');
+const mainHeader = document.getElementById('mainHeader');
+const headerLeft = document.getElementById('headerLeft');
+const heroRule = document.getElementById('heroRule');
+const heroTagline = document.getElementById('heroTagline');
+const heroTopics = document.getElementById('heroTopics');
+const heroSection = document.querySelector('.hero-section');
+const blogSection = document.querySelector('.blog-section');
+const blogTrack = document.getElementById('blogTrack');
+const blogCards = document.querySelectorAll('.blog-card');
+const blogDots = document.querySelectorAll('.nav-dot');
+
+// Constants
+const AV_BIG = 180;       // starting avatar size
+const AV_MID = 120;       // after gliding left
+const AV_SMALL = 36;      // docked in header
+const NAME_BIG = 72;      // clamp result approx
+const NAME_SMALL = 14;    // header logo size
+
+function onScroll() {
+  const hp = getProgress(heroSection);
+
+  // ────────────────────────────────────────
+  // PHASE 1: Glide LEFT (hp 0.05 → 0.30)
+  //   x: center → left (~18% from left edge)
+  //   y: stays at vertical center
+  //   avatar: 180 → 120px
+  //   name: big → medium
+  // ────────────────────────────────────────
+  const leftP = easeOut(clamp01((hp - 0.05) / 0.25));
+
+  // Center coordinates (top-left of identity group)
+  const centerX = W / 2;
+  const centerY = H / 2 - 40;       // slightly above true center
+
+  // Left-rested position (still vertically centered)
+  const leftX = W * 0.18;
+
+  // Compute current X — only moves horizontally in phase 1
+  let curX = lerp(centerX, leftX, leftP);
+  // Y stays at center during phase 1
+  let curY = centerY;
+
+  // Avatar size during phase 1
+  let avSize = lerp(AV_BIG, AV_MID, leftP);
+
+  // Name size during phase 1
+  const nameBig = Math.min(W * 0.06, NAME_BIG);
+  let nameSize = lerp(nameBig, 28, leftP);
+
+  // Layout: switch from column to row as it moves left
+  if (leftP > 0.4) {
+    identityFloat.style.flexDirection = 'row';
+    identityFloat.style.gap = '1rem';
+    identityFloat.style.alignItems = 'center';
+  } else {
+    identityFloat.style.flexDirection = 'column';
+    identityFloat.style.gap = '1rem';
+    identityFloat.style.alignItems = 'center';
+  }
+
+  // ────────────────────────────────────────
+  // PHASE 2: Glide UP (hp 0.30 → 0.60)
+  //   x: stays at leftX
+  //   y: center → header (26px from top)
+  //   avatar: 120 → 36px
+  //   name: medium → small
+  // ────────────────────────────────────────
+  const upP = easeOut(clamp01((hp - 0.30) / 0.30));
+
+  if (upP > 0) {
+    const headerY = 26;  // vertical center of header bar
+    curX = leftX;        // lock X at left position
+    curY = lerp(centerY, headerY, upP);
+    avSize = lerp(AV_MID, AV_SMALL, upP);
+    nameSize = lerp(28, NAME_SMALL, upP);
+
+    // Always row during phase 2
+    identityFloat.style.flexDirection = 'row';
+    identityFloat.style.gap = lerp(16, 8, upP) + 'px';
+  }
+
+  // ────────────────────────────────────────
+  // APPLY POSITION + SIZE
+  // ────────────────────────────────────────
+  // Position identity float (transform centers it on the point)
+  identityFloat.style.left = curX + 'px';
+  identityFloat.style.top = curY + 'px';
+  identityFloat.style.transform = 'translate(-50%, -50%)';
+
+  // Avatar size
+  avatarRing.style.width = avSize + 'px';
+  avatarRing.style.height = avSize + 'px';
+
+  // Ring glow fades as it shrinks
+  const glowOpacity = lerp(0.15, 0, Math.max(leftP, upP));
+  avatarRing.style.setProperty('--glow', glowOpacity);
+  const afterEl = avatarRing.querySelector('::after'); // can't directly style, use padding as proxy
+  avatarRing.style.padding = lerp(3, 1.5, Math.max(leftP, upP)) + 'px';
+
+  // Name size
+  identityName.style.fontSize = nameSize + 'px';
+
+  // ────────────────────────────────────────
+  // DOCKING: When fully up, swap to header version
+  // ────────────────────────────────────────
+  const docked = upP > 0.95;
+  identityFloat.style.opacity = docked ? 0 : 1;
+  headerLeft.classList.toggle('visible', docked);
+  mainHeader.classList.toggle('visible', upP > 0.5);
+
+  // ────────────────────────────────────────
+  // CONTENT REVEALS
+  // ────────────────────────────────────────
+
+  // Rule: fades in during phase 1 (as avatar moves left, space opens)
+  const ruleP = clamp01((hp - 0.15) / 0.1);
+  heroRule.style.opacity = lerp(0, 0.5, ruleP);
+
+  // Tagline: fades in mid phase 1 → phase 2
+  const tagP = clamp01((hp - 0.20) / 0.20);
+  heroTagline.style.opacity = lerp(0, 1, tagP);
+  heroTagline.style.transform = `translateY(${lerp(20, 0, tagP)}px)`;
+
+  // Topics: fade in during phase 2
+  const topP = clamp01((hp - 0.45) / 0.15);
+  heroTopics.style.opacity = lerp(0, 1, topP);
+
+  // Fade out hero content before blog (identity stays in header!)
+  if (hp > 0.80) {
+    const fade = lerp(1, 0, (hp - 0.80) / 0.20);
+    heroRule.style.opacity = Math.min(fade, ruleP * 0.5);
+    heroTagline.style.opacity = Math.min(fade, tagP);
+    heroTopics.style.opacity = Math.min(fade, topP);
+  }
+
+  // ────────────────────────────────────────
+  // BLOG: Horizontal scroll
+  // ────────────────────────────────────────
+  const blp = getProgress(blogSection);
+  const maxScroll = blogTrack.scrollWidth - window.innerWidth;
+  blogTrack.style.transform = `translateX(${-blp * maxScroll}px)`;
+  const activeIdx = Math.min(Math.floor(blp * blogCards.length), blogCards.length - 1);
+  blogCards.forEach((c, i) => {
+    c.classList.toggle('active-card', i === activeIdx);
+    c.classList.toggle('dim-card', i !== activeIdx);
+  });
+  blogDots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+}
+
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', () => { resize(); onScroll(); });
+onScroll();
+</script>
+</body>
+</html>

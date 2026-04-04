@@ -1,0 +1,16 @@
+---
+import { getDictionary } from '@/i18n';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const dict = getDictionary(lang);
+---
+
+<footer class="border-t border-border py-8">
+  <div class="mx-auto max-w-4xl px-4 text-center text-sm text-muted-foreground">
+    <p>&copy; {new Date().getFullYear()} {dict.common.siteName}</p>
+  </div>
+</footer>

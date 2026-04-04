@@ -1,0 +1,23 @@
+---
+import PostCard from './PostCard.astro';
+import { getLatestPosts } from '@/lib/posts';
+import { getDictionary } from '@/i18n';
+
+interface Props {
+  lang: string;
+  limit?: number;
+}
+
+const { lang, limit = 3 } = Astro.props;
+const dict = getDictionary(lang);
+const posts = await getLatestPosts(lang, limit);
+---
+
+<section class="mt-12">
+  <h2 class="mb-6 text-2xl font-bold">{dict.home.latestPosts}</h2>
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {posts.map((post) => (
+      <PostCard post={post} lang={lang} />
+    ))}
+  </div>
+</section>

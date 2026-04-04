@@ -1,0 +1,20 @@
+---
+import { getOtherLocale, getLocalizedPath, getDictionary } from '@/i18n';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const otherLang = getOtherLocale(lang);
+const dict = getDictionary(lang);
+const otherPath = getLocalizedPath(Astro.url.pathname, otherLang);
+---
+
+<a
+  href={otherPath}
+  class="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
+  title={dict.common.switchLanguage}
+>
+  {otherLang.toUpperCase()}
+</a>

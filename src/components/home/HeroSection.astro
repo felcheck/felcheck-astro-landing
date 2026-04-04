@@ -1,0 +1,38 @@
+---
+import { getDictionary } from '@/i18n';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+const dict = getDictionary(lang);
+const topics = dict.home.topics as string[];
+---
+
+<section class="hero-section">
+  <div class="hero-sticky">
+    <div class="hero-inner" id="heroInner">
+
+      <!-- Left: identity block -->
+      <div class="identity">
+        <div class="avatar-ring">
+          <div class="avatar-inner">
+            <img src="/images/avatar/felipe-profile.jpeg" alt={dict.home.profileAlt}>
+          </div>
+        </div>
+        <h1 class="identity-greeting" set:html={dict.home.heroIntro} />
+      </div>
+
+      <!-- Right: revealed content -->
+      <div class="reveal-content" id="revealContent">
+        <div class="identity-name" set:html={dict.home.handle} />
+        <p class="hero-tagline" set:html={dict.home.bio.replace(
+          'Cuanto',
+          '<a href="https://cuanto.app" target="_blank" rel="noopener">Cuanto</a>'
+        )} />
+      </div>
+
+    </div>
+  </div>
+</section>

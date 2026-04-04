@@ -1,0 +1,121 @@
+---
+import HomeLayout from '@/layouts/HomeLayout.astro';
+import Starfield from '@/components/home/Starfield.astro';
+import BackgroundLayers from '@/components/home/BackgroundLayers.astro';
+import HomeHeader from '@/components/home/HomeHeader.astro';
+import HeroSection from '@/components/home/HeroSection.astro';
+import BlogCarousel from '@/components/home/BlogCarousel.astro';
+import { getDictionary, locales } from '@/i18n';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const dict = getDictionary(lang);
+---
+
+<HomeLayout lang={lang}>
+  <Starfield />
+  <BackgroundLayers />
+  <HomeHeader lang={lang} />
+
+  <div class="content">
+    <HeroSection lang={lang} />
+    <BlogCarousel lang={lang} />
+    <footer class="home-footer">
+      <p>&copy; {new Date().getFullYear()} {dict.common.siteName}</p>
+    </footer>
+  </div>
+</HomeLayout>
+
+<script is:inline>
+// ═══ Scan line ═══
+const scanLine = document.getElementById('scanLine');
+let scanPos = 0;
+const H = window.innerHeight;
+(function animateScan() {
+  scanPos += 0.3; if (scanPos > H) scanPos = -2;
+  scanLine.style.transform = 'translateY(' + scanPos + 'px)';
+  requestAnimationFrame(animateScan);
+})();
+
+// ═══ Scroll logic ═══
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+function easeOut(t) { return 1 - Math.pow(1 - t, 3); }
+function getProgress(el) {
+  var rect = el.getBoundingClientRect();
+  return clamp(-rect.top / (el.offsetHeight - window.innerHeight), 0, 1);
+}
+
+var heroSection = document.querySelector('.hero-section');
+var heroInner = document.getElementById('heroInner');
+var revealContent = document.getElementById('revealContent');
+var blogSection = document.querySelector('.blog-section');
+var blogTrack = document.getElementById('blogTrack');
+var blogCards = document.querySelectorAll('.blog-card');
+var blogDots = document.querySelectorAll('.nav-dot');
+
+var isMobile = function() { return window.innerWidth <= 768; };
+
+function onScroll() {
+  var hp = getProgress(heroSection);
+  var mobile = isMobile();
+
+  // ── HERO GLIDE ──
+  var glideP = easeOut(clamp(hp / 0.5, 0, 1));
+
+  if (mobile) {
+    var shiftY = glideP * -8;
+    heroInner.style.transform = 'translateY(' + shiftY + 'vh)';
+    window.__starDriftX = 0;
+    var revealP = clamp((hp - 0.15) / 0.35, 0, 1);
+    revealContent.style.opacity = revealP;
+    revealContent.style.transform = 'translateY(' + ((1 - revealP) * 20) + 'px)';
+  } else {
+    var shiftX = (1 - glideP) * 30;
+    heroInner.style.transform = 'translateX(' + shiftX + '%)';
+    window.__starDriftX = glideP * 80;
+    var n1 = document.getElementById('nebula1');
+    var n2 = document.getElementById('nebula2');
+    if (n1) n1.style.marginLeft = (glideP * 40) + 'px';
+    if (n2) n2.style.marginLeft = (glideP * 25) + 'px';
+    var revealP = clamp((hp - 0.1) / 0.35, 0, 1);
+    revealContent.style.opacity = revealP;
+    revealContent.style.transform = 'translateX(' + ((1 - revealP) * 30) + 'px)';
+  }
+
+  // ── BLOG (desktop only) ──
+  if (blogSection && blogTrack && !mobile) {
+    var blp = getProgress(blogSection);
+    var maxScroll = blogTrack.scrollWidth - window.innerWidth;
+    blogTrack.style.transform = 'translateX(' + (-blp * maxScroll) + 'px)';
+    var idx = Math.min(Math.floor(blp * blogCards.length), blogCards.length - 1);
+    blogCards.forEach(function(c, i) {
+      c.classList.toggle('active-card', i === idx);
+      c.classList.toggle('dim-card', i !== idx);
+    });
+    blogDots.forEach(function(d, i) { d.classList.toggle('active', i === idx); });
+  }
+}
+
+window.addEventListener('scroll', onScroll, { passive: true });
+window.addEventListener('resize', onScroll);
+onScroll();
+
+// ═══ Theme toggle ═══
+(function() {
+  var root = document.documentElement;
+  var saved = localStorage.getItem('home-theme');
+  if (saved === 'light') root.classList.add('light');
+
+  var btn = document.getElementById('themeToggle');
+  if (btn) {
+    btn.addEventListener('click', function() {
+      root.classList.toggle('light');
+      var isLight = root.classList.contains('light');
+      localStorage.setItem('home-theme', isLight ? 'light' : 'dark');
+    });
+  }
+})();
+</script>

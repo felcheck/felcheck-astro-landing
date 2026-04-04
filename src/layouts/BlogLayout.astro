@@ -1,0 +1,122 @@
+---
+import HomeLayout from './HomeLayout.astro';
+import Starfield from '@/components/home/Starfield.astro';
+import BackgroundLayers from '@/components/home/BackgroundLayers.astro';
+import HomeHeader from '@/components/home/HomeHeader.astro';
+import { getDictionary } from '@/i18n';
+
+interface Props {
+  title?: string;
+  description?: string;
+  lang?: string;
+  image?: string;
+}
+
+const { title, description, lang = 'en', image } = Astro.props;
+const dict = getDictionary(lang);
+---
+
+<HomeLayout lang={lang}>
+  <Starfield />
+  <BackgroundLayers />
+  <HomeHeader lang={lang} />
+
+  <div class="content">
+    <main class="blog-main">
+      <div class="blog-container">
+        <slot />
+      </div>
+    </main>
+    <footer class="home-footer">
+      <p>&copy; {new Date().getFullYear()} {dict.common.siteName}</p>
+    </footer>
+  </div>
+</HomeLayout>
+
+<script is:inline>
+// Scan line
+var scanLine = document.getElementById('scanLine');
+if (scanLine) {
+  var scanPos = 0;
+  var H = window.innerHeight;
+  (function animateScan() {
+    scanPos += 0.3; if (scanPos > H) scanPos = -2;
+    scanLine.style.transform = 'translateY(' + scanPos + 'px)';
+    requestAnimationFrame(animateScan);
+  })();
+}
+
+// Image captions: wrap img with alt text in figure + figcaption
+(function() {
+  var imgs = document.querySelectorAll('.blog-prose img[alt]');
+  imgs.forEach(function(img) {
+    var alt = img.getAttribute('alt');
+    if (!alt || !alt.trim()) return;
+    if (img.parentElement && img.parentElement.tagName === 'FIGURE') return;
+    var figure = document.createElement('figure');
+    figure.className = 'blog-figure';
+    var caption = document.createElement('figcaption');
+    caption.textContent = alt;
+    img.parentNode.insertBefore(figure, img);
+    figure.appendChild(img);
+    figure.appendChild(caption);
+  });
+})();
+
+// Theme toggle
+(function() {
+  var root = document.documentElement;
+  var saved = localStorage.getItem('home-theme');
+  if (saved === 'light') root.classList.add('light');
+  var btn = document.getElementById('themeToggle');
+  if (btn) {
+    btn.addEventListener('click', function() {
+      root.classList.toggle('light');
+      localStorage.setItem('home-theme', root.classList.contains('light') ? 'light' : 'dark');
+    });
+  }
+})();
+
+// Mobile TOC: auto-collapse on scroll + show active section
+(function() {
+  var tocMobile = document.querySelector('.blog-toc-mobile .toc-mobile');
+  if (!tocMobile) return;
+
+  var list = tocMobile.querySelector('[data-toc-list]');
+  var chevron = tocMobile.querySelector('[data-toc-chevron]');
+  var titleSpan = tocMobile.querySelector('[data-toc-title]');
+  var baseTitle = titleSpan ? titleSpan.textContent : 'Table of Contents';
+  var scrolling = false;
+  var scrollTimer = null;
+
+  // Auto-collapse when user scrolls
+  window.addEventListener('scroll', function() {
+    if (!scrolling) {
+      scrolling = true;
+      // Collapse if open
+      if (list && !list.classList.contains('hidden')) {
+        list.classList.add('hidden');
+        if (chevron) chevron.classList.remove('expanded');
+      }
+    }
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function() { scrolling = false; }, 150);
+  }, { passive: true });
+
+  // Watch for active heading changes and update title
+  var observer = new MutationObserver(function() {
+    var active = tocMobile.querySelector('.toc-link[data-active]');
+    if (active && titleSpan) {
+      titleSpan.textContent = baseTitle + '  //  ' + active.textContent.trim();
+    } else if (titleSpan) {
+      titleSpan.textContent = baseTitle;
+    }
+  });
+
+  // Observe attribute changes on all toc-links
+  var links = tocMobile.querySelectorAll('.toc-link');
+  links.forEach(function(link) {
+    observer.observe(link, { attributes: true, attributeFilter: ['data-active'] });
+  });
+})();
+</script>

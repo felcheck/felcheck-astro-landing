@@ -1,0 +1,105 @@
+---
+import BlogLayout from './BlogLayout.astro';
+import CaptionedImage from '@/components/CaptionedImage.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+import RelatedPosts from '@/components/RelatedPosts.astro';
+import { getPostsByLang, getPostSlug } from '@/lib/posts';
+import { formatDate, getReadingTime } from '@/lib/utils';
+import { getDictionary } from '@/i18n';
+import type { CollectionEntry } from 'astro:content';
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  headings: MarkdownHeading[];
+  relatedPosts: CollectionEntry<'blog'>[];
+}
+
+const { post, headings, relatedPosts } = Astro.props;
+const { title, date, tags, image, imageCaption, showTOC, summary, lang = 'en' } = post.data;
+const dict = getDictionary(lang);
+const hasTOC = showTOC && headings.filter((h) => h.depth >= 2 && h.depth <= 3).length > 0;
+---
+
+<BlogLayout title={title} description={summary} lang={lang} image={image}>
+  <a href={`/${lang}/blog`} class="blog-back-link">
+    &larr; {lang === 'es' ? 'Volver al blog' : 'Back to blog'}
+  </a>
+
+  <article>
+    <header class="blog-article-header">
+      <h1>{title}</h1>
+      <div class="blog-article-meta">
+        <time datetime={date}>{formatDate(date, lang)}</time>
+        <span>&middot;</span>
+        <span>{getReadingTime(await Astro.slots.render('default'))}</span>
+      </div>
+      {tags.length > 0 && (
+        <div class="blog-article-tags">
+          {tags.map((tag) => (
+            <a href={`/${lang}/blog/tag/${tag}`}>{tag}</a>
+          ))}
+        </div>
+      )}
+    </header>
+
+    {image && !image.includes('placeholder') && (
+      <div class="blog-featured-image">
+        <img src={image} alt={title} />
+        {imageCaption && (
+          <p style="text-align:center; font-size:0.85rem; color:var(--text-muted); font-style:italic; margin-top:0.5rem;">
+            {imageCaption}
+          </p>
+        )}
+      </div>
+    )}
+
+    {hasTOC && (
+      <div class="blog-toc-mobile">
+        <TableOfContents headings={headings} lang={lang} />
+      </div>
+    )}
+
+    <div class={hasTOC ? 'blog-prose-wrap' : ''}>
+      <div class="blog-prose">
+        <slot />
+      </div>
+
+      {hasTOC && (
+        <aside class="blog-toc-sidebar">
+          <TableOfContents headings={headings} lang={lang} />
+        </aside>
+      )}
+    </div>
+
+    {relatedPosts.length > 0 && (
+      <div class="blog-related">
+        <div class="blog-related-inner">
+          <div class="blog-related-label">// {lang === 'es' ? 'Publicaciones\nrelacionadas' : 'Related\nPosts'}</div>
+          {relatedPosts.map((rPost) => {
+            const { title: rTitle, date: rDate, summary: rSummary, tags: rTags, image: rImage } = rPost.data;
+            const rSlug = getPostSlug(rPost);
+            const rHasImage = rImage && !rImage.includes('placeholder');
+            return (
+              <a href={`/${lang}/blog/${rSlug}`} class="blog-card">
+                <div class="card-image">
+                  {rHasImage && <img src={rImage} alt={rTitle} loading="lazy" />}
+                </div>
+                <div class="card-body">
+                  <div class="card-date">{formatDate(rDate, lang)}</div>
+                  <h3>{rTitle}</h3>
+                  {rSummary && <p class="card-excerpt">{rSummary}</p>}
+                  {rTags.length > 0 && (
+                    <div class="card-tags">
+                      {rTags.map((t: string) => <span>{t}</span>)}
+                    </div>
+                  )}
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    )}
+  </article>
+</BlogLayout>

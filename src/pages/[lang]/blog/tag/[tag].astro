@@ -1,0 +1,62 @@
+---
+import BlogLayout from '@/layouts/BlogLayout.astro';
+import { getPostsByLang, getAllTags, getPostsByTag, getPostSlug } from '@/lib/posts';
+import { formatDate, getReadingTime } from '@/lib/utils';
+import { locales } from '@/i18n';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const tags = await getAllTags(lang);
+    for (const tag of tags) {
+      paths.push({ params: { lang, tag } });
+    }
+  }
+  return paths;
+}
+
+const { lang, tag } = Astro.params;
+const posts = await getPostsByTag(lang, tag);
+const title = lang === 'es' ? `Etiqueta: ${tag}` : `Tag: ${tag}`;
+---
+
+<BlogLayout title={title} lang={lang}>
+  <div class="blog-index">
+  <a href={`/${lang}/blog`} class="blog-back-link">
+    &larr; {lang === 'es' ? 'Volver al blog' : 'Back to blog'}
+  </a>
+  <h1>{title}</h1>
+  <p class="blog-tag-count">
+    {posts.length} {lang === 'es' ? 'publicaciones' : 'posts'}
+  </p>
+
+  <div class="blog-grid">
+    {posts.map((post) => {
+      const { title, date, summary, tags, image } = post.data;
+      const slug = getPostSlug(post);
+      const hasImage = image && !image.includes('placeholder');
+      return (
+        <div class="blog-post-card">
+          <a href={`/${lang}/blog/${slug}`} class="card-link">
+            <div class="card-image">
+              {hasImage && <img src={image} alt={title} loading="lazy" />}
+            </div>
+            <div class="card-body">
+              <div class="card-date">{formatDate(date, lang)}</div>
+              <h3>{title}</h3>
+              {summary && <p class="card-excerpt">{summary}</p>}
+            </div>
+          </a>
+          {tags.length > 0 && (
+            <div class="card-tags">
+              {tags.map((t: string) => (
+                <a href={`/${lang}/blog/tag/${t}`} class="card-tag-link">{t}</a>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    })}
+  </div>
+  </div>
+</BlogLayout>
