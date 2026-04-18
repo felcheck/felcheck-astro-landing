@@ -283,19 +283,26 @@ body {
 .identity-name::after {
   content: '';
   position: absolute;
-  bottom: 0; left: -30%;
-  width: 30%; height: 2px;
-  transform: none;
-  background: linear-gradient(90deg, transparent, var(--amber) 30%, #fff 50%, var(--amber) 70%, transparent);
+  bottom: 0; left: 0;
+  width: 40%; height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(232, 144, 64, 0.35) 45%,
+    var(--amber) 85%,
+    #fff 100%);
   border-radius: 2px;
-  box-shadow: 0 0 12px var(--amber), 0 0 30px var(--amber-glow);
-  animation: laser-scan 3.2s cubic-bezier(0.2, 0, 0.1, 1) infinite;
+  box-shadow: 0 0 10px var(--amber), 0 0 24px var(--amber-glow);
+  transform: translateX(-100%);
+  animation: laser-beam 3.2s cubic-bezier(0.45, 0, 0.3, 1) infinite;
+  will-change: transform, opacity;
 }
 
-@keyframes laser-scan {
-  0%   { left: -30%; opacity: 0; box-shadow: 0 0 12px var(--amber), 0 0 30px var(--amber-glow); }
-  10%  { opacity: 1; box-shadow: 0 0 12px var(--amber), 0 0 30px var(--amber-glow); }
-  100% { left: 110%; opacity: 0; box-shadow: 0 0 0px transparent; }
+@keyframes laser-beam {
+  0%   { transform: translateX(-100%); opacity: 0; }
+  12%  { opacity: 1; }
+  55%  { transform: translateX(110%); opacity: 1; }
+  80%  { transform: translateX(200%); opacity: 0.25; }
+  100% { transform: translateX(260%); opacity: 0; }
 }
 
 .hero-tagline {
@@ -475,23 +482,7 @@ body {
   }
   .identity-name { font-size: 1rem; }
   .identity-handle { text-align: center; }
-  .identity-name::before {
-    background: linear-gradient(90deg, transparent 10%, var(--amber) 50%, transparent 90%);
-  }
-  .identity-name::after {
-    width: 0%; left: 50%;
-    transform: translateX(-50%);
-    animation: laser-expand 3s ease-in-out infinite;
-  }
-
-  @keyframes laser-expand {
-    0%   { width: 0%; left: 50%; opacity: 0; box-shadow: 0 0 12px var(--amber), 0 0 30px var(--amber-glow); }
-    8%   { opacity: 1; }
-    45%  { opacity: 1; box-shadow: 0 0 12px var(--amber), 0 0 30px var(--amber-glow); }
-    65%  { width: 110%; left: 50%; opacity: 0.6; box-shadow: 0 0 6px var(--amber), 0 0 15px var(--amber-glow); }
-    85%  { width: 110%; left: 50%; opacity: 0.2; box-shadow: 0 0 2px var(--amber), 0 0 4px var(--amber-glow); }
-    100% { width: 110%; left: 50%; opacity: 0; box-shadow: none; }
-  }
+  .identity-name::after { width: 45%; }
   .hero-tagline { font-size: 1rem; line-height: 1.7; }
   .hero-topics { justify-content: center; margin-top: 1rem; }
   .hero-topics span { font-size: 0.6rem; padding: 0.3rem 0.75rem; }
