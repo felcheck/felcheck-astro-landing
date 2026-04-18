@@ -45,11 +45,24 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#060608" />
 
-    <!-- Prevent FOUC: apply saved theme before paint -->
+    <!-- Theme init: explicit choice wins, otherwise follow system -->
     <script is:inline>
-      if (localStorage.getItem('home-theme') === 'light') {
-        document.documentElement.classList.add('light');
-      }
+      (function () {
+        const saved = localStorage.getItem('home-theme');
+        const root = document.documentElement;
+        if (saved === 'light') {
+          root.classList.add('light');
+        } else if (saved === 'dark') {
+          root.classList.remove('light');
+        } else {
+          const systemLight = !window.matchMedia('(prefers-color-scheme: dark)').matches;
+          root.classList.toggle('light', systemLight);
+        }
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+          if (localStorage.getItem('home-theme')) return;
+          document.documentElement.classList.toggle('light', !e.matches);
+        });
+      })();
     </script>
 
     <!-- RSS -->

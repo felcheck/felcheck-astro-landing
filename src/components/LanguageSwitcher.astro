@@ -15,6 +15,20 @@ const otherPath = getLocalizedPath(Astro.url.pathname, otherLang);
   href={otherPath}
   class="rounded-md px-2 py-1 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors"
   title={dict.common.switchLanguage}
+  data-lang-switch={otherLang}
 >
   {otherLang.toUpperCase()}
 </a>
+
+<script>
+  function wireLangSwitch() {
+    document.querySelectorAll('[data-lang-switch]').forEach((link) => {
+      link.addEventListener('click', () => {
+        const lang = (link as HTMLElement).dataset.langSwitch;
+        document.cookie = `preferred-lang=${lang};path=/;max-age=${60 * 60 * 24 * 365};SameSite=Lax`;
+      });
+    });
+  }
+  wireLangSwitch();
+  document.addEventListener('astro:after-swap', wireLangSwitch);
+</script>
