@@ -3,6 +3,15 @@ const SPANISH_COUNTRIES = new Set([
   'GT', 'HN', 'MX', 'NI', 'PA', 'PY', 'PE', 'PR', 'ES', 'UY', 'VE',
 ]);
 
+const CF_ANALYTICS_TOKEN = '9f53e3f3c60047028655e8c2fcbffc82';
+const BEACON_TAG = `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${CF_ANALYTICS_TOKEN}"}'></script>`;
+
+class BeaconInjector {
+  element(element) {
+    element.append(BEACON_TAG, { html: true });
+  }
+}
+
 function parseCookies(cookieHeader) {
   const cookies = {};
   if (!cookieHeader) return cookies;
@@ -68,11 +77,20 @@ export default {
     const headers = new Headers(request.headers);
     headers.delete('Accept-Language');
 
-    return env.ASSETS.fetch(
+    const response = await env.ASSETS.fetch(
       new Request(url.toString(), {
         method: request.method,
         headers,
       })
     );
+
+    const contentType = response.headers.get('Content-Type') || '';
+    if (contentType.includes('text/html')) {
+      return new HTMLRewriter()
+        .on('body', new BeaconInjector())
+        .transform(response);
+    }
+
+    return response;
   },
 };
